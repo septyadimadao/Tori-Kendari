@@ -20,11 +20,11 @@
 <meta name="twitter:title" content="Tori Kendari · Kue Tori Renyah, Manis Gula Aren">
 <meta name="twitter:description" content="Renyah di luar, lembut di dalam, manis gula aren bertabur wijen. Dibuat setiap hari di Kendari, mulai Rp45.000. Cobain sekarang, pesan lewat WhatsApp!">
 <meta name="twitter:image" content="https://tori-kendari.vercel.app/og.jpg">
-<meta name="theme-color" content="#1C110B">
+<meta name="theme-color" content="#1F0805">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Figtree:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,500..700,100;1,9..144,500..700,100&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="index">
@@ -86,7 +86,7 @@
   <div class="wrap bar">
     <a class="brand" href="index.html" aria-label="Tori Kendari, ke beranda">
       <svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg>
-      <span><span class="brand-name">Tori Kendari</span><span class="brand-sub">Kue Tradisional</span></span>
+      <span><span class="brand-name">Tori <i>Kendari</i></span><span class="brand-sub">Kue Tradisional</span></span>
     </a>
     <nav class="links" aria-label="Navigasi utama">
       <a href="index.html" data-page="index">Beranda</a>
@@ -110,55 +110,73 @@
 </header>
 
 <main>
-<section class="poster" id="beranda">
-  <div class="p-kata" aria-hidden="true"><span>T</span><span>o</span><span>r</span><span>i</span></div>
-  <div class="p-gambar">
-    <img class="p-tumpuk" src="foto/tumpukan.webp" width="1300" height="1228" alt="Tumpukan kue tori cokelat kemerahan bertabur wijen" fetchpriority="high">
-  </div>
-  <div class="wrap p-isi">
-    <div class="p-kiri">
-      <h1>Renyah, manis, tradisional.</h1>
-      <p>Kue tori bertabur wijen dengan manisnya gula aren. Dibuat setiap hari di Kendari.</p>
-      <div class="ctas">
-        <a class="btn btn-merah" href="#pilihan">Pesan sekarang</a>
-        <a class="btn btn-garis" href="produk.html#hitung">Hitung pesanan</a>
+<section class="langit" id="beranda">
+  <div class="panggung">
+    <div class="surya" aria-hidden="true"></div>
+    <img class="teluk" src="foto/teluk.svg" alt="" width="1600" height="420">
+    <div class="wrap l-isi">
+      <div class="l-teks">
+        <span class="status" id="status"><span class="dot"></span><span id="statusText">Memeriksa jam buka…</span></span>
+        <h1>Kue tori renyah, <span class="rasp">legit gula aren</span></h1>
+        <p class="lead">Camilan tradisional bertabur wijen, dibuat setiap hari di Kendari. Pilih kemasannya, pesan lewat WhatsApp, lalu kami antar.</p>
+        <div class="ctas">
+          <a class="btn btn-rasp" href="#pilihan">Pesan sekarang<span class="pan" aria-hidden="true"><svg class="lc" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+          <a class="btn btn-rasp" href="produk.html#hitung">Hitung pesanan</a>
+        </div>
+        <dl class="angka">
+          <div><dt>Rp 45.000</dt><dd>harga mulai</dd></div>
+          <div><dt>2 ukuran</dt><dd>mika 500 g dan 1 kg</dd></div>
+          <div><dt>08–20</dt><dd>WITA, setiap hari</dd></div>
+        </dl>
       </div>
     </div>
-    <div class="p-kanan">
-      <span class="status" id="status"><span class="dot"></span><span id="statusText">Memeriksa jam buka…</span></span>
-      <p class="p-harga">Mulai<b>Rp 45.000</b>kemasan mika 500 g</p>
+    <div class="meja">
+      <div class="piring"><img src="foto/tumpukan.webp" width="1300" height="1228" alt="Kue tori cokelat kemerahan bertabur wijen di atas piring" fetchpriority="high"></div>
     </div>
+    <ul class="bahan">
+      <li><b>Gula aren</b>manisnya khas</li>
+      <li><b>Taburan wijen</b>gurih di permukaan</li>
+      <li><b>Renyah di luar</b>kriuk saat digigit</li>
+      <li><b>Lembut di dalam</b>dari tepung beras dan ketan</li>
+    </ul>
   </div>
 </section>
 
-<div class="ribbon" aria-hidden="true">
-  <div class="ribbon-track" id="ribbon"></div>
-</div>
-
-<section class="menu emas marun" id="pilihan">
+<section class="jual" id="pilihan">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <h2>Mau yang mana hari ini?</h2>
-      <p class="lead">Ketuk tombol + untuk memasukkan ke kotak pesanan, lalu kirim lewat WhatsApp.</p>
+    <div class="papan">
+      <div class="sec-head tengah reveal">
+        <h2>Pilih kemasan <span class="rasp">Anda</span></h2>
+        <p class="lead">Masukkan ke kotak pesanan, lalu kirim lewat WhatsApp.</p>
+      </div>
+      <div class="grid grid-produk" id="grid"></div>
     </div>
-    <div class="grid grid-produk" id="grid"></div>
-    <p class="semua"><a class="btn btn-ghost" href="produk.html#hitung">Hitung total pesanan</a></p>
   </div>
 </section>
 
-<section class="cerita" id="cerita">
-  <div class="c-layar">
-    <div class="wrap c-daftar">
-      <div class="c-item"><h2>Renyah di luar</h2><p>Kriuk saat digigit, lembut di bagian dalam.</p></div>
-      <div class="c-item"><h2>Legit gula aren</h2><p>Manisnya khas, dari gula aren di setiap adonan.</p></div>
-      <div class="c-item"><h2>Gurih wijen</h2><p>Taburan wijen di seluruh permukaan kue.</p></div>
+<section class="rasa-sec" id="rasa">
+  <div class="wrap r-grid">
+    <div class="r-panel" aria-live="polite">
+      <div class="r-isi on"><p class="r-kata" aria-hidden="true">Kriuk</p><h3>Renyah di luar</h3><ul class="cek"><li>Kriuk saat digigit</li><li>Lembut di bagian dalam</li><li>Dibuat setiap hari</li></ul></div>
+      <div class="r-isi"><p class="r-kata" aria-hidden="true">Legit</p><h3>Manis gula aren</h3><ul class="cek"><li>Memakai gula aren</li><li>Adonan tepung beras dan tepung ketan</li><li>Teman minum kopi atau teh</li></ul></div>
+      <div class="r-isi"><p class="r-kata" aria-hidden="true">Gurih</p><h3>Bertabur wijen</h3><ul class="cek"><li>Wijen di seluruh permukaan kue</li><li>Gurihnya menyeimbangkan rasa manis</li></ul></div>
+      <div class="r-isi"><p class="r-kata" aria-hidden="true">Praktis</p><h3>Siap dibawa</h3><ul class="cek"><li>Kemasan mika bening 500 g dan 1 kg</li><li>Bisa pesan dalam jumlah banyak</li><li>Diantar ke alamat Anda</li></ul></div>
+    </div>
+    <div>
+      <div class="sec-head reveal"><h2>Yang membuat kue tori <span class="rasp">terasa beda</span></h2></div>
+      <div class="r-daftar">
+        <button type="button" class="r-pilih on" data-r="0" aria-pressed="true"><span class="ico"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span><b>Renyah di luar</b><small>Kriuk saat digigit, lembut di bagian dalam.</small></span></button>
+        <button type="button" class="r-pilih" data-r="1" aria-pressed="false"><span class="ico"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></span><span><b>Legit gula aren</b><small>Manisnya khas, dari gula aren di setiap adonan.</small></span></button>
+        <button type="button" class="r-pilih" data-r="2" aria-pressed="false"><span class="ico"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8" cy="8" rx="2.5" ry="4" transform="rotate(-30 8 8)"/><ellipse cx="16" cy="10" rx="2.5" ry="4" transform="rotate(30 16 10)"/><ellipse cx="11" cy="17" rx="2.5" ry="4" transform="rotate(75 11 17)"/></svg></span><span><b>Gurih wijen</b><small>Taburan wijen di seluruh permukaan kue.</small></span></button>
+        <button type="button" class="r-pilih" data-r="3" aria-pressed="false"><span class="ico"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12h18M7.5 8a2.5 2.5 0 0 1 0-5C9.5 3 12 8 12 8s2.5-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></span><span><b>Cocok untuk oleh-oleh</b><small>Kemasan mika rapi dan mudah dibawa.</small></span></button>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="steps-sec">
   <div class="wrap">
-    <div class="sec-head reveal"><h2>Pesannya gampang, tiga langkah saja.</h2></div>
+    <div class="sec-head tengah reveal"><h2>Cukup 3 langkah <span class="rasp">untuk memesan</span></h2></div>
     <div class="steps reveal">
       <div class="step"><h3>Pilih kemasan</h3><p>Tambahkan kemasan yang Anda mau ke kotak pesanan.</p></div>
       <div class="step"><h3>Kirim lewat WhatsApp</h3><p>Isi nama dan tanggal, pesanan tersusun otomatis. Tinggal tekan kirim.</p></div>
@@ -166,20 +184,26 @@
     </div>
   </div>
 </section>
+
+<section class="penutup">
+  <div class="wrap">
+    <div class="ajak reveal">
+      <h2>Mau stok camilan atau oleh-oleh?</h2>
+      <p class="lead">Ceritakan berapa kemasan yang dibutuhkan dan kapan mau diterima. Kami bantu siapkan.</p>
+      <div class="ctas">
+        <a class="btn btn-rasp wa-link" href="#" target="_blank" rel="noopener">Tanya lewat WhatsApp<span class="pan" aria-hidden="true"><svg class="lc" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="btn btn-rasp" href="produk.html">Lihat produk</a>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
 
 <footer>
-  <div class="wrap fcta reveal">
-    <h2>Mau stok camilan atau oleh-oleh? <span class="rasp">Pesan sekarang.</span></h2>
-    <p class="lead">Ceritakan berapa kemasan yang dibutuhkan dan kapan mau diterima. Kami bantu siapkan.</p>
-    <div class="ctas" style="justify-content:center">
-      <a class="btn btn-rasp wa-link" href="#" target="_blank" rel="noopener"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>Tanya lewat WhatsApp</a>
-      <a class="btn btn-rasp" href="produk.html">Lihat produk</a>
-    </div>
-  </div>
+  <svg class="ombak" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34C160 4 300 8 470 30s330 34 520 8 310-30 450-6v42H0z"/></svg>
   <div class="wrap fcols">
     <div class="fbrand">
-      <a class="fbrand-logo" href="index.html"><svg width="44" height="44" aria-hidden="true"><use href="#i-mark"/></svg><span><b>Tori Kendari</b><small>Kue Tradisional</small></span></a>
+      <a class="fbrand-logo" href="index.html"><svg width="44" height="44" aria-hidden="true"><use href="#i-mark"/></svg><span><b>Tori <i>Kendari</i></b><small>Kue Tradisional</small></span></a>
       <p>Kue tori bertabur wijen dengan manisnya gula aren, dibuat setiap hari untuk teman ngopi, camilan keluarga dan oleh-oleh.</p>
       <div class="socials fsoc">
         <a id="igLink" class="so-ig" href="#" target="_blank" rel="noopener" aria-label="Instagram"><svg class="lc" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg></a>
@@ -190,9 +214,9 @@
       <a href="index.html">Beranda</a><a href="produk.html">Produk</a><a href="tentang.html">Tentang</a><a href="ulasan.html">Ulasan</a><a href="lokasi.html">Kontak</a>
     </div>
     <div class="fcol">
-      <h4>Kunjungi kami</h4>
-      <span class="fi"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>+62 822-5587-1937</span>
-      <span class="fi"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>septyadimadao07@gmail.com</span>
+      <h4>Hubungi kami</h4>
+      <a class="kontak wa-link" href="#" target="_blank" rel="noopener"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span><small>WhatsApp</small><b class="wa-num">+62 822-5587-1937</b></span></a>
+      <span class="kontak"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><span><small>Email</small><b>septyadimadao07@gmail.com</b></span></span>
       <span class="fi"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>08.00 – 20.00 WITA · Setiap hari</span>
     </div>
   </div>

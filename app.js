@@ -12,8 +12,8 @@ const DATA = {
 
 // Produk. foto: isi dengan nama file di folder foto/, misalnya "foto/tori-1kg.jpg". Kosong = pakai ilustrasi
 const MENU = [
-  {id:"t500", nama:"Kue Tori 500 g", desc:"Kue tori bertabur wijen dengan manisnya gula aren, dalam kemasan mika setengah kilo.", harga:45000, unit:"/ 500 g", label:"Kue Tori mika 500 g", berat:.5, ikon:"tori", foto:"foto/mika-500g.jpg", badge:"Favorit"},
-  {id:"t1kg", nama:"Kue Tori 1 kg", desc:"Kemasan mika 1 kg, pas untuk keluarga, acara dan oleh-oleh.", harga:85000, unit:"/ kg", label:"Kue Tori mika 1 kg", berat:1, ikon:"kotak", foto:"foto/tori-1kg.jpg", badge:"Lebih hemat"}
+  {id:"t500", nama:"Kue Tori 500 g", desc:"Kue tori bertabur wijen dengan manisnya gula aren, dalam kemasan mika setengah kilo.", harga:45000, unit:"/ 500 g", label:"Kue Tori mika 500 g", berat:.5, ikon:"tori", foto:"foto/mika-500g.jpg", badge:"Favorit", poin:["Kemasan mika bening","Bertabur wijen, manis gula aren","Pas untuk camilan di rumah"]},
+  {id:"t1kg", nama:"Kue Tori 1 kg", desc:"Kemasan mika 1 kg, pas untuk keluarga, acara dan oleh-oleh.", harga:85000, unit:"/ kg", label:"Kue Tori mika 1 kg", berat:1, ikon:"kotak", foto:"foto/tori-1kg.jpg", badge:"Lebih hemat", hemat:"Hemat Rp 5.000", banding:"dibanding 2 × 500 g", poin:["Kemasan mika bening","Bertabur wijen, manis gula aren","Pas untuk keluarga, acara dan oleh-oleh"]}
 ];
 
 // Ulasan pelanggan asli. Bagian ulasan tampil otomatis jika daftar ini diisi
@@ -100,14 +100,6 @@ isi("#copyWa", el => el.addEventListener("click", e => {
   }).join("");
 })();
 
-/* pita berjalan */
-(() => {
-  if (!$("#ribbon")) return;
-  const kata = ["Kue Tori","Kue Tradisional","Bertabur Wijen","Manis Gula Aren","Diproduksi Setiap Hari","Renyah & Legit","Oleh-oleh dari Kendari"];
-  const html = kata.map(k => "<span>" + esc(k) + "</span>").join("");
-  $("#ribbon").innerHTML = html + html;
-})();
-
 /* kotak pesanan */
 const cart = store.get("tori-cart") || {};
 const cartItems = () => Object.entries(cart).filter(([, q]) => q > 0).map(([id, q]) => {
@@ -126,7 +118,7 @@ function renderCart(){
   $("#lines").innerHTML = items.length ? items.map(i =>
     '<div class="line"><span class="nm">' + esc(i.nama) + '</span><span class="sub">' + rp(i.harga) + " " + esc(i.unit) + '</span>' +
     '<span class="qtyctl"><button type="button" data-q="' + i.id + '" data-d="-1" aria-label="Kurangi ' + esc(i.nama) + '">−</button><b>' + i.q + '</b><button type="button" data-q="' + i.id + '" data-d="1" aria-label="Tambah ' + esc(i.nama) + '">+</button></span></div>'
-  ).join("") : '<div class="empty"><svg width="90" height="90" viewBox="0 0 120 120" aria-hidden="true"><use href="#i-tori"/></svg><b>Kotak pesanan masih kosong</b><span>Tambahkan kue tori dengan tombol +.</span></div>';
+  ).join("") : '<div class="empty"><svg width="90" height="90" viewBox="0 0 120 120" aria-hidden="true"><use href="#i-tori"/></svg><b>Kotak pesanan masih kosong</b><span>Tekan "Tambah ke kotak" pada kemasan yang Anda mau.</span></div>';
   const kg = items.reduce((a, b) => a + b.q * b.berat, 0);
   $("#total").textContent = rp(items.reduce((a, b) => a + b.q * b.harga, 0)) + (kg ? " · " + kg.toLocaleString("id-ID") + " kg" : "");
   refreshWa();
@@ -177,19 +169,22 @@ function renderMenu(){
     '<article class="item" style="animation-delay:' + i * 60 + 'ms">' +
       '<div class="item-art">' + (m.badge ? '<span class="badge">' + esc(m.badge) + "</span>" : "") +
       gambar(m) + "</div>" +
-      '<div class="item-body"><h3>' + esc(m.nama) + "</h3><p>" + esc(m.desc) + "</p>" +
-      '<div class="item-foot"><span class="price">' + rp(m.harga) + " <small>" + esc(m.unit) + '</small></span><span data-ctl="' + m.id + '"></span></div></div></article>'
+      '<div class="item-body"><h3>' + esc(m.nama) + "</h3>" +
+      '<p class="price">' + rp(m.harga) + (m.hemat ? ' <span class="hemat">' + esc(m.hemat) + "</span>" : "") + "</p>" +
+      '<p class="banding">' + esc(m.banding || "per kemasan " + m.unit.replace("/ ", "")) + "</p>" +
+      '<div data-ctl="' + m.id + '"></div>' +
+      '<ul class="cek">' + (m.poin || []).map(p => "<li>" + esc(p) + "</li>").join("") + "</ul></div></article>"
   ).join("") +
     '<article class="item item-alt">' +
     '<div class="item-body"><h3>Pesanan banyak &amp; oleh-oleh</h3><p>Untuk arisan, syukuran, kantor atau buah tangan. Tanyakan jumlah dan jadwalnya lewat WhatsApp.</p>' +
-    '<div class="item-foot"><a class="btn btn-ghost btn-sm wa-link" target="_blank" rel="noopener" href="' + waBase + "?text=" + encodeURIComponent("Halo " + DATA.nama + ", saya mau pesan kue tori dalam jumlah banyak.") + '">Tanya via WhatsApp</a></div></div></article>';
+    '<div class="item-foot"><a class="btn btn-rasp btn-sm wa-link" target="_blank" rel="noopener" href="' + waBase + "?text=" + encodeURIComponent("Halo " + DATA.nama + ", saya mau pesan kue tori dalam jumlah banyak.") + '">Tanya via WhatsApp</a></div></div></article>';
   renderMenuQty();
 }
 function renderMenuQty(){
   $$("[data-ctl]").forEach(el => {
     const id = el.dataset.ctl, q = cart[id] || 0, nm = MENU.find(m => m.id === id).nama;
     el.innerHTML = q ? '<span class="qtyctl"><button type="button" data-q="' + id + '" data-d="-1" aria-label="Kurangi ' + esc(nm) + '">−</button><b>' + q + '</b><button type="button" data-q="' + id + '" data-d="1" aria-label="Tambah ' + esc(nm) + '">+</button></span>'
-      : '<button type="button" class="add" data-q="' + id + '" data-d="1" aria-label="Tambah ' + esc(nm) + ' ke kotak pesanan"><svg class="lc" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>';
+      : '<button type="button" class="btn btn-rasp tambah" data-q="' + id + '" data-d="1" aria-label="Tambah ' + esc(nm) + ' ke kotak pesanan">Tambah ke kotak</button>';
   });
 }
 renderMenu();
@@ -252,7 +247,7 @@ renderMenu();
   } else {
     // belum ada ulasan: tampilkan foto kue, bukan skor kosong
     $("#rvSum").className = "rv-foto";
-    $("#rvSum").innerHTML = '<img src="foto/tori-500g.jpg" width="800" height="600" alt="Kue tori bertabur wijen">';
+    $("#rvSum").innerHTML = '<img src="foto/mika-500g.jpg" width="1200" height="900" alt="Kue tori dalam kemasan mika 500 g">';
     
   }
   if (total) $("#rvBars").innerHTML = [5, 4, 3, 2, 1].map(k => {
@@ -290,21 +285,13 @@ renderMenu();
   els.forEach(el => io.observe(el));
 })();
 
-/* sentuhan premium: progres scroll, partikel emas, sorotan kursor, transisi halaman */
+/* progres scroll dan transisi halaman */
 (() => {
   const bar = document.createElement("div"); bar.className = "progres"; document.body.appendChild(bar);
   const ukur = () => { const h = document.documentElement.scrollHeight - innerHeight; bar.style.setProperty("--p", h > 0 ? scrollY / h : 0); };
   addEventListener("scroll", ukur, {passive:true}); addEventListener("resize", ukur); ukur();
 
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  addEventListener("pointermove", e => {
-    const c = e.target.closest?.(".feat,.info,.tip,.ex-card,.loc-card,.item");
-    if (!c) return;
-    const r = c.getBoundingClientRect();
-    c.style.setProperty("--mx", (e.clientX - r.left) + "px");
-    c.style.setProperty("--my", (e.clientY - r.top) + "px");
-  }, {passive:true});
-
   document.addEventListener("click", e => {
     const a = e.target.closest("a[href]");
     if (!a || a.target || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -316,17 +303,21 @@ renderMenu();
   addEventListener("pageshow", () => document.body.classList.remove("keluar"));
 })();
 
-/* poster beranda: kue bergerak mengikuti kursor dan guliran */
+/* beranda: piring miring lalu tegak saat digulir (layar lebar) */
 (() => {
-  const s = $(".poster"); if (!s || tenang) return;
-  let x = 0, y = 0, tx = 0, ty = 0, jalan = 0;
-  const gambarUlang = () => {
-    x += (tx - x) * .09; y += (ty - y) * .09;
-    s.style.setProperty("--x", x.toFixed(3)); s.style.setProperty("--y", y.toFixed(3));
-    s.style.setProperty("--s", Math.min(1, scrollY / s.offsetHeight).toFixed(3));
-    jalan = Math.abs(tx - x) + Math.abs(ty - y) > .004 ? requestAnimationFrame(gambarUlang) : 0;
+  const l = $(".langit"); if (!l || tenang) return;
+  const f = () => {
+    const jarak = l.offsetHeight - innerHeight;
+    l.style.setProperty("--p", jarak > 40 ? Math.max(0, Math.min(1, scrollY / jarak)).toFixed(4) : 0);
   };
-  const mulai = () => { if (!jalan) jalan = requestAnimationFrame(gambarUlang); };
-  if (matchMedia("(hover:hover)").matches) s.addEventListener("pointermove", e => { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; mulai(); }, {passive:true});
-  addEventListener("scroll", () => { if (scrollY < s.offsetHeight + 80) mulai(); }, {passive:true});
+  addEventListener("scroll", f, {passive:true}); addEventListener("resize", f); f();
+})();
+
+/* pilihan rasa */
+(() => {
+  const t = $$(".r-pilih"), s = $$(".r-isi"); if (!t.length) return;
+  t.forEach((b, i) => b.addEventListener("click", () => {
+    t.forEach((x, k) => { x.classList.toggle("on", k === i); x.setAttribute("aria-pressed", k === i); });
+    s.forEach((x, k) => x.classList.toggle("on", k === i));
+  }));
 })();
