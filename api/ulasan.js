@@ -18,10 +18,12 @@ const json = (data, status = 200, cache = "no-store") =>
 const umum = ({ id, nama, produk, n, isi, t }) => ({ id, nama, produk, n, isi, t });
 const rapikan = (s, maks) => String(s ?? "").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]+/g, " ").replace(/\s+/g, " ").trim().slice(0, maks);
 
+// Penanda versi (etag) dari CDN menjadi lemah (W/"...") saat isinya dikompres, dan put menolaknya. Karena itu
+// isi diminta tanpa kompresi dan awalan W/ dibuang.
 async function baca(segar) {
-  const r = await get(BERKAS, { access: "private", useCache: !segar });
+  const r = await get(BERKAS, { access: "private", useCache: !segar, headers: { "accept-encoding": "identity" } });
   if (!r) return { daftar: [], etag: null };
-  return { daftar: JSON.parse(await new Response(r.stream).text()), etag: r.blob.etag };
+  return { daftar: JSON.parse(await new Response(r.stream).text()), etag: r.blob.etag.replace(/^W\//, "") };
 }
 
 export async function GET() {

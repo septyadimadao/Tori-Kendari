@@ -57,10 +57,12 @@ async function bacaModal() {
   const r = await get(BERKAS_MODAL, { access: "private", useCache: false });
   return r ? JSON.parse(await new Response(r.stream).text()) : null;
 }
+// Penanda versi (etag) dari CDN menjadi lemah (W/"...") saat isinya dikompres, dan put menolaknya. Karena itu
+// isi diminta tanpa kompresi dan awalan W/ dibuang.
 async function baca() {
-  const r = await get(BERKAS, { access: "private", useCache: false });
+  const r = await get(BERKAS, { access: "private", useCache: false, headers: { "accept-encoding": "identity" } });
   if (!r) return { daftar: [], etag: null };
-  return { daftar: JSON.parse(await new Response(r.stream).text()), etag: r.blob.etag };
+  return { daftar: JSON.parse(await new Response(r.stream).text()), etag: r.blob.etag.replace(/^W\//, "") };
 }
 // ubah(daftar) mengembalikan daftar baru, atau null jika datanya tidak ditemukan
 async function tulis(ubah) {
