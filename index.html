@@ -110,29 +110,36 @@
 </header>
 
 <main>
-<section class="hero hero-foto" id="beranda">
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <span class="status" id="status"><span class="dot"></span><span id="statusText">Memeriksa jam buka…</span></span>
-      <h1>Renyah, manis, <span class="swash">tradisional.</span></h1>
-      <p class="lead">Kue tori bertabur wijen dengan manisnya gula aren. Dibuat setiap hari di Kendari, jadi yang sampai di tangan Anda selalu baru.</p>
+<section class="poster" id="beranda">
+  <div class="p-kata" aria-hidden="true"><span>T</span><span>o</span><span>r</span><span>i</span></div>
+  <div class="p-gambar">
+    <img class="p-tumpuk" src="foto/tumpukan.webp" width="1300" height="1228" alt="Tumpukan kue tori cokelat kemerahan bertabur wijen" fetchpriority="high">
+    <span class="p-btg b1" aria-hidden="true"><img src="foto/batang-a.webp" alt=""></span>
+    <span class="p-btg b2" aria-hidden="true"><img src="foto/batang-b.webp" alt=""></span>
+    <span class="p-btg b3" aria-hidden="true"><img src="foto/batang-c.webp" alt=""></span>
+    <span class="p-btg b4" aria-hidden="true"><img src="foto/batang-b.webp" alt=""></span>
+  </div>
+  <div class="wrap p-isi">
+    <div class="p-kiri">
+      <h1>Renyah, manis, tradisional.</h1>
+      <p>Kue tori bertabur wijen dengan manisnya gula aren. Dibuat setiap hari di Kendari.</p>
       <div class="ctas">
-        <a class="btn btn-rasp" href="#pilihan">
-          <svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Pesan sekarang
-        </a>
-        <a class="btn btn-ghost" href="produk.html#hitung">Hitung pesanan</a>
+        <a class="btn btn-merah" href="#pilihan">Pesan sekarang</a>
+        <a class="btn btn-garis" href="produk.html#hitung">Hitung pesanan</a>
       </div>
-      <p class="mulai">Mulai <b>Rp 45.000</b> untuk kemasan mika 500 g</p>
+    </div>
+    <div class="p-kanan">
+      <span class="status" id="status"><span class="dot"></span><span id="statusText">Memeriksa jam buka…</span></span>
+      <p class="p-harga">Mulai<b>Rp 45.000</b>kemasan mika 500 g</p>
     </div>
   </div>
-  <div class="hero-img"><img src="foto/tori-utama.jpg" width="1100" height="1086" alt="Kue tori cokelat kemerahan bertabur wijen, disusun penuh dalam kotak" fetchpriority="high"></div>
 </section>
 
 <div class="ribbon" aria-hidden="true">
   <div class="ribbon-track" id="ribbon"></div>
 </div>
 
-<section class="menu emas" id="pilihan">
+<section class="menu emas marun" id="pilihan">
   <div class="wrap">
     <div class="sec-head reveal">
       <h2>Mau yang mana hari ini?</h2>
@@ -143,16 +150,14 @@
   </div>
 </section>
 
-<section class="pita-foto">
-  <img src="foto/tori-1kg.jpg" width="960" height="720" alt="" loading="lazy">
-  <div class="wrap">
-    <h2>Renyah di luar, lembut di dalam.</h2>
-    <ul class="rasa">
-      <li><b>Gula aren</b>Manisnya legit dan khas.</li>
-      <li><b>Taburan wijen</b>Gurih di setiap gigitan.</li>
-      <li><b>Tepung beras dan ketan</b>Membuat bagian dalamnya lembut.</li>
-    </ul>
-    <a class="btn btn-ghost" href="tentang.html">Kenali kue tori</a>
+<section class="cerita" id="cerita">
+  <div class="c-layar">
+    <img class="c-batang" src="foto/batang-c.webp" width="180" height="620" alt="" loading="lazy">
+    <div class="wrap c-daftar">
+      <div class="c-item on"><h2>Renyah <br>di luar</h2><p>Kriuk saat digigit, lembut di bagian dalam.</p></div>
+      <div class="c-item"><h2>Legit <br>gula aren</h2><p>Manisnya khas, dari gula aren di setiap adonan.</p></div>
+      <div class="c-item"><h2>Gurih <br>wijen</h2><p>Taburan wijen di seluruh permukaan kue.</p></div>
+    </div>
   </div>
 </section>
 

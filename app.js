@@ -10,10 +10,11 @@ const DATA = {
   jam: [["08:00","20:00"],["08:00","20:00"],["08:00","20:00"],["08:00","20:00"],["08:00","20:00"],["08:00","20:00"],["08:00","20:00"]]
 };
 
+// potongan: foto kue tanpa latar untuk kartu produk (boleh kosong)
 // Produk. foto: isi dengan nama file di folder foto/, misalnya "foto/tori-1kg.jpg". Kosong = pakai ilustrasi
 const MENU = [
-  {id:"t500", nama:"Kue Tori 500 g", desc:"Kue tori bertabur wijen dengan manisnya gula aren, dalam kemasan mika setengah kilo.", harga:45000, unit:"/ 500 g", label:"Kue Tori mika 500 g", berat:.5, ikon:"tori", foto:"foto/tori-500g.jpg", badge:"Favorit"},
-  {id:"t1kg", nama:"Kue Tori 1 kg", desc:"Kemasan mika 1 kg, pas untuk keluarga, acara dan oleh-oleh.", harga:85000, unit:"/ kg", label:"Kue Tori mika 1 kg", berat:1, ikon:"kotak", foto:"foto/tori-1kg.jpg", badge:"Lebih hemat"}
+  {id:"t500", nama:"Kue Tori 500 g", desc:"Kue tori bertabur wijen dengan manisnya gula aren, dalam kemasan mika setengah kilo.", harga:45000, unit:"/ 500 g", label:"Kue Tori mika 500 g", berat:.5, ikon:"tori", foto:"foto/tori-500g.jpg", potongan:"foto/tumpukan-500g.webp", badge:"Favorit"},
+  {id:"t1kg", nama:"Kue Tori 1 kg", desc:"Kemasan mika 1 kg, pas untuk keluarga, acara dan oleh-oleh.", harga:85000, unit:"/ kg", label:"Kue Tori mika 1 kg", berat:1, ikon:"kotak", foto:"foto/tori-1kg.jpg", potongan:"foto/tumpukan.webp", badge:"Lebih hemat"}
 ];
 
 // Ulasan pelanggan asli. Bagian ulasan tampil otomatis jika daftar ini diisi
@@ -143,6 +144,21 @@ function refreshWa(){
   if (v("oCatatan")) lines.push("Catatan: " + v("oCatatan"));
   $("#sendWa").href = waBase + "?text=" + encodeURIComponent(lines.join("\n"));
 }
+const tenang = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// sebatang tori terbang dari tombol ke kotak pesanan
+function terbang(r){
+  if (tenang || document.body.classList.contains("cart-open") || !Element.prototype.animate) return;
+  const t = $("#cartFab").getBoundingClientRect(), im = new Image();
+  im.src = "foto/batang-a.webp"; im.alt = ""; im.className = "terbang";
+  im.style.left = r.left + r.width / 2 - 22 + "px"; im.style.top = r.top + r.height / 2 - 45 + "px";
+  document.body.appendChild(im);
+  const dx = t.left + t.width / 2 - r.left - r.width / 2, dy = t.top + t.height / 2 - r.top - r.height / 2;
+  im.animate([
+    {transform:"translate(0,0) scale(.5) rotate(0)", opacity:0},
+    {transform:`translate(${dx * .35}px,${Math.min(dy, 0) - 130}px) scale(1.25) rotate(200deg)`, opacity:1, offset:.45},
+    {transform:`translate(${dx}px,${dy}px) scale(.3) rotate(480deg)`, opacity:.9}
+  ], {duration:800, easing:"cubic-bezier(.4,.1,.5,1)"}).onfinish = () => im.remove();
+}
 const shake = () => { const f = $("#cartFab"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); };
 (() => {
   const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -159,8 +175,9 @@ const shake = () => { const f = $("#cartFab"); f.classList.remove("shake"); void
   addEventListener("keydown", e => { if (e.key === "Escape") open(false); });
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-q]"); if (!b) return;
+    const asal = b.getBoundingClientRect();
     setQty(b.dataset.q, (cart[b.dataset.q] || 0) + Number(b.dataset.d));
-    if (Number(b.dataset.d) > 0) shake();
+    if (Number(b.dataset.d) > 0) { terbang(asal); shake(); }
   });
   renderCart();
 })();
@@ -175,11 +192,11 @@ function renderMenu(){
   $("#grid").innerHTML = MENU.map((m, i) =>
     '<article class="item" style="animation-delay:' + i * 60 + 'ms">' +
       '<div class="item-art">' + (m.badge ? '<span class="badge">' + esc(m.badge) + "</span>" : "") +
-      gambar(m) + "</div>" +
+      (m.potongan ? '<img class="potongan p-' + m.id + '" src="' + esc(m.potongan) + '" alt="' + esc(m.nama) + '">' : gambar(m)) + "</div>" +
       '<div class="item-body"><h3>' + esc(m.nama) + "</h3><p>" + esc(m.desc) + "</p>" +
       '<div class="item-foot"><span class="price">' + rp(m.harga) + " <small>" + esc(m.unit) + '</small></span><span data-ctl="' + m.id + '"></span></div></div></article>'
   ).join("") +
-    '<article class="item item-alt"><div class="item-art"><img src="foto/tori-utama.jpg" alt="" loading="lazy"></div>' +
+    '<article class="item item-alt"><div class="item-art ramai"><img class="potongan" src="foto/tumpukan-500g.webp" alt=""><img class="potongan" src="foto/tumpukan-500g.webp" alt=""><img class="potongan" src="foto/tumpukan.webp" alt=""></div>' +
     '<div class="item-body"><h3>Pesanan banyak &amp; oleh-oleh</h3><p>Untuk arisan, syukuran, kantor atau buah tangan. Tanyakan jumlah dan jadwalnya lewat WhatsApp.</p>' +
     '<div class="item-foot"><a class="btn btn-ghost btn-sm wa-link" target="_blank" rel="noopener" href="' + waBase + "?text=" + encodeURIComponent("Halo " + DATA.nama + ", saya mau pesan kue tori dalam jumlah banyak.") + '">Tanya via WhatsApp</a></div></div></article>';
   renderMenuQty();
@@ -220,6 +237,7 @@ renderMenu();
     const {m, q} = state();
     setQty(m.id, (cart[m.id] || 0) + q);
     const b = $("#bAdd"), old = b.innerHTML;
+    terbang(b.getBoundingClientRect());
     b.textContent = "Masuk ke kotak pesanan ✓"; setTimeout(() => b.innerHTML = old, 1800);
     shake();
   });
@@ -313,4 +331,56 @@ renderMenu();
     setTimeout(() => { location.href = a.href; }, 230);
   });
   addEventListener("pageshow", () => document.body.classList.remove("keluar"));
+})();
+
+/* poster beranda: wijen jatuh, kue bergerak mengikuti kursor dan guliran */
+(() => {
+  const s = $(".poster"); if (!s || tenang) return;
+  const w = document.createElement("div"); w.className = "wijen"; w.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 26; i++) {
+    const b = document.createElement("i");
+    b.style.cssText = `left:${Math.random() * 100}%;--u:${7 + Math.random() * 9}px;--t:${6 + Math.random() * 7}s;--d:${-Math.random() * 13}s;--g:${(Math.random() - .5) * 160}px;--r:${Math.random() * 720 - 360}deg`;
+    w.appendChild(b);
+  }
+  s.appendChild(w);
+  let x = 0, y = 0, tx = 0, ty = 0, jalan = 0;
+  const gambarUlang = () => {
+    x += (tx - x) * .09; y += (ty - y) * .09;
+    s.style.setProperty("--x", x.toFixed(3)); s.style.setProperty("--y", y.toFixed(3));
+    s.style.setProperty("--s", Math.min(1, scrollY / s.offsetHeight).toFixed(3));
+    jalan = Math.abs(tx - x) + Math.abs(ty - y) > .004 ? requestAnimationFrame(gambarUlang) : 0;
+  };
+  const mulai = () => { if (!jalan) jalan = requestAnimationFrame(gambarUlang); };
+  if (matchMedia("(hover:hover)").matches) s.addEventListener("pointermove", e => { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; mulai(); }, {passive:true});
+  addEventListener("scroll", () => { if (scrollY < s.offsetHeight + 80) mulai(); }, {passive:true});
+  new IntersectionObserver(([e]) => w.classList.toggle("henti", !e.isIntersecting)).observe(s);
+})();
+
+/* cerita rasa: batang tori berputar dan tulisan berganti saat digulir */
+(() => {
+  const c = $("#cerita"); if (!c || tenang) return;
+  c.classList.add("hidup");
+  const it = $$(".c-item", c), n = it.length;
+  const f = () => {
+    const r = c.getBoundingClientRect(); if (r.top > innerHeight || r.bottom < 0) return;
+    const p = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight)));
+    c.style.setProperty("--p", p.toFixed(4));
+    const k = Math.min(n - 1, Math.floor(p * n));
+    c.dataset.k = k; it.forEach((e, i) => { e.classList.toggle("on", i === k); e.classList.toggle("lewat", i < k); });
+  };
+  addEventListener("scroll", f, {passive:true}); addEventListener("resize", f); f();
+})();
+
+/* kartu produk miring mengikuti kursor */
+(() => {
+  const g = $("#grid"); if (!g || tenang || !matchMedia("(hover:hover)").matches) return;
+  g.addEventListener("pointermove", e => {
+    const k = e.target.closest(".item"); if (!k) return;
+    const r = k.getBoundingClientRect();
+    k.style.setProperty("--rx", ((e.clientY - r.top) / r.height - .5) * -9 + "deg");
+    k.style.setProperty("--ry", ((e.clientX - r.left) / r.width - .5) * 11 + "deg");
+  }, {passive:true});
+  g.addEventListener("pointerout", e => {
+    const k = e.target.closest(".item"); if (k && !k.contains(e.relatedTarget)) { k.style.removeProperty("--rx"); k.style.removeProperty("--ry"); }
+  });
 })();
