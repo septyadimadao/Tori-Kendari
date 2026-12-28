@@ -12,14 +12,14 @@
 <meta property="og:url" content="https://tori-kendari.vercel.app/tentang.html">
 <meta property="og:title" content="Kenali Kue Tori · Tori Kendari">
 <meta property="og:description" content="Kue tradisional bertabur wijen dengan manisnya gula aren, renyah di luar dan lembut di dalam. Teman ngopi, camilan keluarga dan oleh-oleh khas Kendari.">
-<meta property="og:image" content="https://tori-kendari.vercel.app/og.jpg">
+<meta property="og:image" content="https://tori-kendari.vercel.app/og.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Kue tori renyah bertabur wijen dari Tori Kendari">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Kenali Kue Tori · Tori Kendari">
 <meta name="twitter:description" content="Kue tradisional bertabur wijen dengan manisnya gula aren, renyah di luar dan lembut di dalam. Teman ngopi, camilan keluarga dan oleh-oleh khas Kendari.">
-<meta name="twitter:image" content="https://tori-kendari.vercel.app/og.jpg">
+<meta name="twitter:image" content="https://tori-kendari.vercel.app/og.jpg?v=2">
 <meta name="theme-color" content="#1F0805">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -119,7 +119,7 @@
         <img class="foto-tentang" src="foto/mika-500g.jpg" width="1200" height="900" alt="Kue tori bertabur wijen dalam kemasan mika 500 g">
       </div>
       <div class="feats reveal">
-        <div class="feat"><span class="ico"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><h3>Selalu baru</h3><p>Kue dibuat setiap hari, bukan stok lama.</p></div>
+        <div class="feat"><span class="ico"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><h3>Selalu baru</h3><p>Kue dibuat setelah Anda pesan, bukan dari stok.</p></div>
         <div class="feat"><span class="ico"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span><h3>Resep tradisional</h3><p>Gula aren dan taburan wijen, rasa yang dikenal banyak orang.</p></div>
         <div class="feat"><span class="ico"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span><h3>Kemasan mika</h3><p>Isi 500 g dan 1 kg, rapi dan mudah dibawa.</p></div>
         <div class="feat"><span class="ico"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12h18M7.5 8a2.5 2.5 0 0 1 0-5C9.5 3 12 8 12 8s2.5-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></span><h3>Untuk oleh-oleh</h3><p>Bisa pesan dalam jumlah banyak untuk acara dan buah tangan.</p></div>
@@ -174,10 +174,7 @@
   <div class="wrap fcols">
     <div class="fbrand">
       <a class="fbrand-logo" href="index.html"><svg width="44" height="44" aria-hidden="true"><use href="#i-mark"/></svg><span><b>Tori <i>Kendari</i></b><small>Kue Tradisional</small></span></a>
-      <p>Kue tori bertabur wijen dengan manisnya gula aren, dibuat setiap hari untuk teman ngopi, camilan keluarga dan oleh-oleh.</p>
-      <div class="socials fsoc">
-        <a id="igLink" class="so-ig" href="#" target="_blank" rel="noopener" aria-label="Instagram"><svg class="lc" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg></a>
-      </div>
+      <p>Kue tori bertabur wijen dengan manisnya gula aren, dibuat sesuai pesanan untuk teman ngopi, camilan keluarga dan oleh-oleh.</p>
     </div>
     <div class="fcol">
       <h4>Jelajahi</h4>
@@ -209,9 +206,10 @@
     <form id="orderForm" class="b-form" style="gap:12px" novalidate>
       <div class="field"><label for="oNama">Nama</label><input id="oNama" autocomplete="name" placeholder="Nama pemesan"></div>
       <div class="two">
-        <div class="field"><label for="oTgl">Tanggal</label><input id="oTgl" type="date"></div>
+        <div class="field"><label for="oTgl">Tanggal diterima</label><input id="oTgl" type="date"></div>
         <div class="field"><label for="oJam">Jam</label><input id="oJam" type="time" value="10:00"></div>
       </div>
+      <span class="hint">Sistem PO: pesan paling lambat sehari sebelumnya.</span>
       <div class="field"><label for="oCara">Pengambilan</label>
         <select id="oCara"><option>Diantar</option><option>Ambil sendiri (atur lewat WhatsApp)</option></select>
       </div>

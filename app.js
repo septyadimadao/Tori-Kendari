@@ -5,15 +5,14 @@ const DATA = {
   nama: "Tori Kendari",
   wa: "6282255871937",              // nomor WhatsApp toko (0822-5587-1937), format 62xxxx tanpa + dan spasi
   email: "septyadimadao07@gmail.com",
-  instagram: "https://instagram.com/lisaolshopkendari",
   // jam buka per hari (0 = Minggu). null = tutup
   jam: [["08:00","20:00"],["08:00","20:00"],["08:00","20:00"],["08:00","20:00"],["08:00","20:00"],["08:00","20:00"],["08:00","20:00"]]
 };
 
-// Produk. foto: isi dengan nama file di folder foto/, misalnya "foto/tori-1kg.jpg". Kosong = pakai ilustrasi
+// Produk. foto: isi dengan nama file di folder foto/, misalnya "foto/mika-1kg.jpg". Kosong = pakai ilustrasi
 const MENU = [
   {id:"t500", nama:"Kue Tori 500 g", desc:"Kue tori bertabur wijen dengan manisnya gula aren, dalam kemasan mika setengah kilo.", harga:45000, unit:"/ 500 g", label:"Kue Tori mika 500 g", berat:.5, ikon:"tori", foto:"foto/mika-500g.jpg", badge:"Favorit", poin:["Kemasan mika bening","Bertabur wijen, manis gula aren","Pas untuk camilan di rumah"]},
-  {id:"t1kg", nama:"Kue Tori 1 kg", desc:"Kemasan mika 1 kg, pas untuk keluarga, acara dan oleh-oleh.", harga:85000, unit:"/ kg", label:"Kue Tori mika 1 kg", berat:1, ikon:"kotak", foto:"foto/tori-1kg.jpg", badge:"Lebih hemat", hemat:"Hemat Rp 5.000", banding:"dibanding 2 × 500 g", poin:["Kemasan mika bening","Bertabur wijen, manis gula aren","Pas untuk keluarga, acara dan oleh-oleh"]}
+  {id:"t1kg", nama:"Kue Tori 1 kg", desc:"Kemasan mika 1 kg, pas untuk keluarga, acara dan oleh-oleh.", harga:85000, unit:"/ 1 kg", label:"Kue Tori mika 1 kg", berat:1, ikon:"kotak", foto:"foto/mika-1kg.jpg", badge:"Lebih hemat", hemat:"Hemat Rp 5.000", poin:["Kemasan mika bening","Bertabur wijen, manis gula aren","Pas untuk keluarga, acara dan oleh-oleh"]}
 ];
 
 // Ulasan pelanggan asli. Bagian ulasan tampil otomatis jika daftar ini diisi
@@ -38,7 +37,6 @@ function wita(){
   const now = new Date();
   return new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 8 * 3600000);
 }
-const toMin = s => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
 const fmtJam = s => s.replace(":", ".");
 
 /* setiap halaman dibuka dari paling atas */
@@ -54,7 +52,6 @@ const waTampil = "+" + DATA.wa.replace(/^(\d{2})(\d{3})(\d{4})(\d+)$/, "$1 $2-$3
 $$(".wa-num").forEach(el => el.textContent = waTampil);
 isi("#waNum", el => el.textContent = waTampil);
 isi("#email", el => el.textContent = DATA.email);
-isi("#igLink", el => el.href = DATA.instagram);
 isi("#year", el => el.textContent = new Date().getFullYear());
 isi("#copyWa", el => el.addEventListener("click", e => {
   const b = e.currentTarget, done = () => { b.textContent = "Tersalin"; setTimeout(() => b.textContent = "Salin nomor", 1800); };
@@ -72,17 +69,6 @@ isi("#copyWa", el => el.addEventListener("click", e => {
   // tandai menu halaman yang sedang dibuka
   const page = document.body.dataset.page;
   $$(".links a, .mnav a").forEach(a => { if (a.dataset.page === page) { a.classList.add("on"); a.setAttribute("aria-current", "page"); } });
-})();
-
-/* status buka */
-(() => {
-  const t = wita(), d = t.getDay(), m = t.getHours() * 60 + t.getMinutes();
-  const j = DATA.jam[d], st = $("#status"), tx = $("#statusText");
-  if (!st) return;
-  if (j && m >= toMin(j[0]) && m < toMin(j[1])) { st.classList.add("buka"); tx.textContent = "Buka sekarang · tutup " + fmtJam(j[1]) + " WITA"; return; }
-  let nm = j && m < toMin(j[0]) ? j[0] : null, label = "hari ini";
-  if (!nm) { for (let i = 1; i <= 7; i++) { const k = (d + i) % 7; if (DATA.jam[k]) { nm = DATA.jam[k][0]; label = i === 1 ? "besok" : HARI[k]; break; } } }
-  tx.textContent = "Sedang tutup · buka " + label + " " + fmtJam(nm) + " WITA";
 })();
 
 /* jam buka: hari dengan jam sama digabung */
@@ -130,7 +116,7 @@ function refreshWa(){
   if (!items.length) lines.push("(belum memilih produk)");
   lines.push("", "Perkiraan total: " + rp(items.reduce((a, b) => a + b.q * b.harga, 0)), "",
     "Nama: " + (v("oNama") || "-"),
-    "Tanggal: " + (v("oTgl") ? new Date(v("oTgl") + "T00:00").toLocaleDateString("id-ID", {weekday:"long", day:"numeric", month:"long", year:"numeric"}) : "-") + " pukul " + (v("oJam") || "-"),
+    "Tanggal diterima: " + (v("oTgl") ? new Date(v("oTgl") + "T00:00").toLocaleDateString("id-ID", {weekday:"long", day:"numeric", month:"long", year:"numeric"}) : "-") + " pukul " + (v("oJam") || "-"),
     "Pengambilan: " + v("oCara") + (v("oCara") === "Diantar" ? " ke " + (v("oAlamat") || "-") : ""));
   if (v("oCatatan")) lines.push("Catatan: " + v("oCatatan"));
   $("#sendWa").href = waBase + "?text=" + encodeURIComponent(lines.join("\n"));
@@ -140,8 +126,10 @@ const shake = () => { const f = $("#cartFab"); f.classList.remove("shake"); void
 (() => {
   const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   const t = wita();
-  $("#oTgl").min = iso(t);
-  $("#oTgl").value = iso(new Date(t.getTime() + 86400000));
+  // sistem PO: tanggal paling awal adalah besok (waktu WITA)
+  const tgl = $("#oTgl"), besok = iso(new Date(t.getTime() + 86400000));
+  tgl.min = tgl.value = besok;
+  tgl.addEventListener("change", () => { if (!tgl.value || tgl.value < besok) tgl.value = besok; refreshWa(); });
   $("#orderForm").addEventListener("input", refreshWa);
   $("#oCara").addEventListener("change", () => { $("#alamatWrap").hidden = $("#oCara").value !== "Diantar"; refreshWa(); });
   $("#orderForm").addEventListener("submit", e => e.preventDefault());
@@ -171,7 +159,7 @@ function renderMenu(){
       gambar(m) + "</div>" +
       '<div class="item-body"><h3>' + esc(m.nama) + "</h3>" +
       '<p class="price">' + rp(m.harga) + (m.hemat ? ' <span class="hemat">' + esc(m.hemat) + "</span>" : "") + "</p>" +
-      '<p class="banding">' + esc(m.banding || "per kemasan " + m.unit.replace("/ ", "")) + "</p>" +
+      '<p class="banding">' + "per kemasan " + esc(m.unit.replace("/ ", "")) + "</p>" +
       '<div data-ctl="' + m.id + '"></div>' +
       '<ul class="cek">' + (m.poin || []).map(p => "<li>" + esc(p) + "</li>").join("") + "</ul></div></article>"
   ).join("") +

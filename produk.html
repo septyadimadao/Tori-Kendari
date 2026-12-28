@@ -12,14 +12,14 @@
 <meta property="og:url" content="https://tori-kendari.vercel.app/produk.html">
 <meta property="og:title" content="Pilih Kue Tori Favoritmu · Tori Kendari">
 <meta property="og:description" content="Kemasan mika 500 g Rp45.000 dan 1 kg Rp85.000. Kue tori renyah bertabur wijen, pas untuk camilan, hampers dan oleh-oleh. Pesan lewat WhatsApp!">
-<meta property="og:image" content="https://tori-kendari.vercel.app/og.jpg">
+<meta property="og:image" content="https://tori-kendari.vercel.app/og.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Kue tori renyah bertabur wijen dari Tori Kendari">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Pilih Kue Tori Favoritmu · Tori Kendari">
 <meta name="twitter:description" content="Kemasan mika 500 g Rp45.000 dan 1 kg Rp85.000. Kue tori renyah bertabur wijen, pas untuk camilan, hampers dan oleh-oleh. Pesan lewat WhatsApp!">
-<meta name="twitter:image" content="https://tori-kendari.vercel.app/og.jpg">
+<meta name="twitter:image" content="https://tori-kendari.vercel.app/og.jpg?v=2">
 <meta name="theme-color" content="#1F0805">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -114,7 +114,7 @@
   <div class="wrap">
     <div class="sec-head reveal">
       <h1>Pilih kemasan <span class="rasp">favorit Anda</span></h1>
-      <p class="lead">Masukkan ke kotak pesanan. Pesanan tersusun otomatis dan dikirim lewat WhatsApp.</p>
+      <p class="lead">Sistem PO, pesan paling lambat sehari sebelumnya. Pesanan tersusun otomatis dan dikirim lewat WhatsApp.</p>
     </div>
     <div class="grid grid-produk" id="grid"></div>
   </div>
@@ -144,7 +144,7 @@
           <input id="bJumlah" type="number" min="1" max="200" value="1" inputmode="numeric">
           <button type="button" id="bPlus" aria-label="Tambah jumlah">+</button>
         </div>
-        <span class="hint">Untuk pesanan dalam jumlah banyak, sebaiknya pesan sehari sebelumnya.</span>
+        <span class="hint">Sistem PO: pesan paling lambat sehari sebelumnya. Untuk jumlah banyak, tanyakan dulu jadwalnya.</span>
       </div>
       <div class="ctas">
         <button class="btn btn-rasp" type="submit" id="bAdd">
@@ -160,7 +160,7 @@
     <div class="sec-head tengah reveal"><h2>Tiga langkah, <span class="rasp">selesai</span></h2></div>
     <div class="steps reveal" aria-label="Cara memesan">
       <div class="step"><h3>Pilih kemasan</h3><p>Tambahkan kemasan yang Anda mau ke kotak pesanan.</p></div>
-      <div class="step"><h3>Kirim lewat WhatsApp</h3><p>Isi nama dan tanggal, pesanan tersusun otomatis. Tinggal tekan kirim.</p></div>
+      <div class="step"><h3>Kirim lewat WhatsApp</h3><p>Isi nama dan tanggal diterima, paling cepat besok. Pesanan tersusun otomatis, tinggal tekan kirim.</p></div>
       <div class="step"><h3>Pesanan diantar</h3><p>Kami konfirmasi total, ongkos kirim, dan jadwal, lalu pesanan diantar ke alamat Anda.</p></div>
     </div>
   </div>
@@ -184,10 +184,7 @@
   <div class="wrap fcols">
     <div class="fbrand">
       <a class="fbrand-logo" href="index.html"><svg width="44" height="44" aria-hidden="true"><use href="#i-mark"/></svg><span><b>Tori <i>Kendari</i></b><small>Kue Tradisional</small></span></a>
-      <p>Kue tori bertabur wijen dengan manisnya gula aren, dibuat setiap hari untuk teman ngopi, camilan keluarga dan oleh-oleh.</p>
-      <div class="socials fsoc">
-        <a id="igLink" class="so-ig" href="#" target="_blank" rel="noopener" aria-label="Instagram"><svg class="lc" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg></a>
-      </div>
+      <p>Kue tori bertabur wijen dengan manisnya gula aren, dibuat sesuai pesanan untuk teman ngopi, camilan keluarga dan oleh-oleh.</p>
     </div>
     <div class="fcol">
       <h4>Jelajahi</h4>
@@ -219,9 +216,10 @@
     <form id="orderForm" class="b-form" style="gap:12px" novalidate>
       <div class="field"><label for="oNama">Nama</label><input id="oNama" autocomplete="name" placeholder="Nama pemesan"></div>
       <div class="two">
-        <div class="field"><label for="oTgl">Tanggal</label><input id="oTgl" type="date"></div>
+        <div class="field"><label for="oTgl">Tanggal diterima</label><input id="oTgl" type="date"></div>
         <div class="field"><label for="oJam">Jam</label><input id="oJam" type="time" value="10:00"></div>
       </div>
+      <span class="hint">Sistem PO: pesan paling lambat sehari sebelumnya.</span>
       <div class="field"><label for="oCara">Pengambilan</label>
         <select id="oCara"><option>Diantar</option><option>Ambil sendiri (atur lewat WhatsApp)</option></select>
       </div>
