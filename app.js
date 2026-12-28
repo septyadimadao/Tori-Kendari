@@ -12,7 +12,7 @@ const DATA = {
 // Produk. foto: isi dengan nama file di folder foto/, misalnya "foto/mika-1kg.jpg". Kosong = pakai ilustrasi
 const MENU = [
   {id:"t500", nama:"Kue Tori 500 g", desc:"Kue tori bertabur wijen dengan manisnya gula aren, dalam kemasan mika setengah kilo.", harga:45000, unit:"/ 500 g", label:"Kue Tori mika 500 g", berat:.5, ikon:"tori", foto:"foto/mika-500g.jpg", badge:"Favorit", poin:["Kemasan mika bening","Bertabur wijen, manis gula aren","Pas untuk camilan di rumah"]},
-  {id:"t1kg", nama:"Kue Tori 1 kg", desc:"Kemasan mika 1 kg, pas untuk keluarga, acara dan oleh-oleh.", harga:85000, unit:"/ 1 kg", label:"Kue Tori mika 1 kg", berat:1, ikon:"kotak", foto:"foto/mika-1kg-tutup.jpg", badge:"Lebih hemat", hemat:"Hemat Rp 5.000", poin:["Kemasan mika bening","Bertabur wijen, manis gula aren","Pas untuk keluarga, acara dan oleh-oleh"]}
+  {id:"t1kg", nama:"Kue Tori 1 kg", desc:"Kemasan mika 1 kg, pas untuk keluarga, acara dan oleh-oleh.", harga:85000, unit:"/ 1 kg", label:"Kue Tori mika 1 kg", berat:1, ikon:"kotak", foto:"foto/mika-1kg-jelas.jpg", badge:"Lebih hemat", hemat:"Hemat Rp 5.000", poin:["Kemasan mika bening","Bertabur wijen, manis gula aren","Pas untuk keluarga, acara dan oleh-oleh"]}
 ];
 
 /* ========================================================= */
