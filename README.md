@@ -21,7 +21,7 @@ Kotak pesanan (tombol kanan bawah) ada di semua halaman dan isinya tetap terbawa
 | WhatsApp | 0822-5587-1937 | `DATA.wa` |
 | Email | septyadimadao07@gmail.com | `DATA.email` |
 | Jam buka | Setiap hari 08.00–20.00 WITA | `DATA.jam` |
-| Produk & harga | Kue Tori 500 g Rp45.000, 1 kg Rp85.000 (kemasan mika) | `MENU` |
+| Produk & harga | Kue Tori 500 g Rp50.000, 1 kg Rp95.000 (kemasan mika) | `MENU` |
 | Ulasan | ditulis pengunjung di `ulasan.html`, disimpan lewat `api/ulasan.js` di Vercel Blob | `SEMBUNYI` di `api/ulasan.js` untuk menyembunyikan |
 
 ## Memasang foto produk
