@@ -28,7 +28,6 @@ Kotak pesanan (tombol kanan bawah) ada di semua halaman dan isinya tetap terbawa
 ## Memasang foto produk
 1. Unggah foto ke folder `foto/` (misalnya `tori-500g.jpg`, `tori-1kg.jpg`). Ukuran ideal 1200×900 px.
 2. Di `app.js`, isi `foto:"foto/tori-500g.jpg"` pada produk yang sesuai. Ilustrasi otomatis diganti foto.
-3. `potongan:"foto/tumpukan.webp"` adalah foto kue tanpa latar yang tampil di kartu produk. Hapus isian ini kalau ingin memakai `foto` biasa.
 
 ## Cara memasang di GitHub Pages
 1. Buat repository baru di github.com (misalnya `tori-kendari`), pilih **Public**.
