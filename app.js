@@ -94,6 +94,19 @@ function setQty(id, q){
   store.set("tori-cart", cart);
   renderCart(); renderMenuQty();
 }
+// Ongkir ditanggung pembeli, gratis mulai GRATIS_ONGKIR kg
+const GRATIS_ONGKIR = 5;
+const kgTeks = kg => kg.toLocaleString("id-ID") + " kg";
+const beratKotak = () => cartItems().reduce((a, b) => a + b.q * b.berat, 0);
+const infoOngkir = kg => kg >= GRATIS_ONGKIR ? "Gratis ongkir" : "Belum termasuk ongkir. Tambah " + kgTeks(GRATIS_ONGKIR - kg) + " lagi untuk gratis ongkir.";
+function renderOngkir(){
+  let el = $("#ongkir");
+  if (!el) { el = document.createElement("p"); el.id = "ongkir"; el.setAttribute("role", "status"); $("#total").parentElement.after(el); }
+  const kg = beratKotak(), antar = $("#oCara").value === "Diantar";
+  el.hidden = !kg;
+  el.className = "ongkir" + (kg >= GRATIS_ONGKIR || !antar ? " gratis" : "");
+  el.textContent = antar ? infoOngkir(kg) : "Ambil sendiri, tanpa ongkir";
+}
 function renderCart(){
   const items = cartItems(), n = items.reduce((a, b) => a + b.q, 0);
   $("#cartCount").textContent = n;
@@ -107,10 +120,13 @@ function renderCart(){
 }
 function refreshWa(){
   const v = id => $("#" + id).value.trim(), items = cartItems();
+  renderOngkir();
   const lines = ["Halo " + DATA.nama + ", saya mau pesan:", ""];
   items.forEach(i => lines.push("• " + i.q + "x " + i.label + " = " + rp(i.q * i.harga)));
   if (!items.length) lines.push("(belum memilih produk)");
-  lines.push("", "Perkiraan total: " + rp(items.reduce((a, b) => a + b.q * b.harga, 0)), "",
+  lines.push("", "Perkiraan total: " + rp(items.reduce((a, b) => a + b.q * b.harga, 0)));
+  if (items.length) lines.push(v("oCara") !== "Diantar" ? "Ongkir: tidak ada (ambil sendiri)" : beratKotak() >= GRATIS_ONGKIR ? "Ongkir: gratis (pesanan " + kgTeks(beratKotak()) + ")" : "Ongkir: ditanggung pembeli, belum termasuk total");
+  lines.push("",
     "Nama: " + (v("oNama") || "-"),
     "Tanggal diterima: " + (v("oTgl") ? new Date(v("oTgl") + "T00:00").toLocaleDateString("id-ID", {weekday:"long", day:"numeric", month:"long", year:"numeric"}) : "-") + " pukul " + (v("oJam") || "-"),
     "Pengambilan: " + v("oCara") + (v("oCara") === "Diantar" ? " ke " + (v("oAlamat") || "-") : ""));
@@ -187,7 +203,9 @@ renderMenu();
   function draw(){
     const {m, q} = state(), kg = m.berat * q;
     $("#bPrice").textContent = rp(m.harga * q);
-    $("#bWeight").textContent = q + " × " + m.label + (kg ? " = " + kg.toLocaleString("id-ID") + " kg" : "");
+    $("#bWeight").textContent = q + " × " + m.label + (kg ? " = " + kgTeks(kg) : "");
+    $("#bOngkir").textContent = infoOngkir(kg);
+    $("#bOngkir").classList.toggle("gratis", kg >= GRATIS_ONGKIR);
     const art = $("#bArt");
     if (art.dataset.id === m.id) return;
     art.dataset.id = m.id; art.innerHTML = gambar(m); art.classList.remove("pulse"); void art.offsetWidth; art.classList.add("pulse");
