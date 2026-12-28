@@ -12,12 +12,8 @@ const DATA = {
 // Produk. foto: isi dengan nama file di folder foto/, misalnya "foto/mika-1kg.jpg". Kosong = pakai ilustrasi
 const MENU = [
   {id:"t500", nama:"Kue Tori 500 g", desc:"Kue tori bertabur wijen dengan manisnya gula aren, dalam kemasan mika setengah kilo.", harga:45000, unit:"/ 500 g", label:"Kue Tori mika 500 g", berat:.5, ikon:"tori", foto:"foto/mika-500g.jpg", badge:"Favorit", poin:["Kemasan mika bening","Bertabur wijen, manis gula aren","Pas untuk camilan di rumah"]},
-  {id:"t1kg", nama:"Kue Tori 1 kg", desc:"Kemasan mika 1 kg, pas untuk keluarga, acara dan oleh-oleh.", harga:85000, unit:"/ 1 kg", label:"Kue Tori mika 1 kg", berat:1, ikon:"kotak", foto:"foto/mika-1kg.jpg", badge:"Lebih hemat", hemat:"Hemat Rp 5.000", poin:["Kemasan mika bening","Bertabur wijen, manis gula aren","Pas untuk keluarga, acara dan oleh-oleh"]}
+  {id:"t1kg", nama:"Kue Tori 1 kg", desc:"Kemasan mika 1 kg, pas untuk keluarga, acara dan oleh-oleh.", harga:85000, unit:"/ 1 kg", label:"Kue Tori mika 1 kg", berat:1, ikon:"kotak", foto:"foto/mika-1kg-tutup.jpg", badge:"Lebih hemat", hemat:"Hemat Rp 5.000", poin:["Kemasan mika bening","Bertabur wijen, manis gula aren","Pas untuk keluarga, acara dan oleh-oleh"]}
 ];
-
-// Ulasan pelanggan asli. Bagian ulasan tampil otomatis jika daftar ini diisi
-// contoh isi: {nama:"Ibu Rina", ket:"Oleh-oleh keluarga", produk:"Kue Tori 500 g", isi:"Renyah dan manisnya pas.", n:5}
-const ULASAN = [];
 
 /* ========================================================= */
 
@@ -210,55 +206,112 @@ renderMenu();
   draw();
 })();
 
-/* ulasan: tampil hanya jika ada ulasan asli */
+/* ulasan: disimpan di server (api/ulasan.js) dan langsung tampil */
+const bintang = n => "★".repeat(n) + "☆".repeat(5 - n);
+const pesanan = () => store.get("tori-pesanan");
+const kartuUlasan = (u, i) =>
+  '<figure class="rv-card"><span class="stars" role="img" aria-label="' + u.n + ' dari 5 bintang">' + bintang(u.n) + "</span><blockquote>" + esc(u.isi) + "</blockquote>" +
+  '<figcaption><span class="av" style="background:' + ["#FFD98A","#F6B38A","#F3C9A5","#FFC857"][i % 4] + '">' + esc(Array.from(u.nama)[0].toUpperCase()) + "</span><span><b>" + esc(u.nama) + "</b><small>" +
+  new Date(u.t).toLocaleDateString("id-ID", {day:"numeric", month:"long", year:"numeric", timeZone:"Asia/Makassar"}) + '</small></span><span class="rv-tag">' + esc(u.produk) + "</span></figcaption></figure>";
+// ulasan yang baru ditulis di perangkat ini ikut ditampilkan walau daftar dari server belum segar
+async function ambilUlasan(){
+  const r = await fetch("api/ulasan"); if (!r.ok) throw new Error(r.status);
+  const daftar = await r.json(), saya = store.get("tori-ulasan-saya");
+  return saya && Date.now() - saya.t < 5400000 && !daftar.some(u => u.id === saya.id) ? [saya, ...daftar] : daftar;
+}
+
+/* beranda: tiga ulasan terbaru */
 (() => {
-  if (!ULASAN.length || !$("#ulasan")) return;
-  $("#ulasan").hidden = false;
-  const C = ["#E9C46A","#A8C686","#E7B86C","#D9AE5B"];
-  $("#rvTrack").innerHTML = ULASAN.map((u, i) =>
-    '<figure class="rv" style="margin:0"><span class="stars" aria-label="' + u.n + ' dari 5 bintang">' + "★".repeat(u.n) + "☆".repeat(5 - u.n) + "</span><q>" + esc(u.isi) + "</q>" +
-    '<figcaption class="rv-who"><span class="av" style="background:' + C[i % C.length] + '">' + esc(u.nama[0]) + "</span><span>" + esc(u.nama) + "<small>" + esc(u.ket) + "</small></span></figcaption></figure>"
-  ).join("");
+  const s = $("#ulasanBeranda"); if (!s) return;
+  ambilUlasan().then(d => { if (d.length) { $("#rvBeranda").innerHTML = d.slice(0, 3).map(kartuUlasan).join(""); s.hidden = false; } }).catch(() => {});
 })();
 
 /* halaman ulasan */
 (() => {
-  if (!$("#rvGrid")) return;
-  const C = ["#E9C46A","#A8C686","#E7B86C","#D9AE5B"];
-  const bintang = n => "★".repeat(n) + "☆".repeat(5 - n);
-  const total = ULASAN.length;
-  if (total) {
-    const avg = ULASAN.reduce((t, u) => t + u.n, 0) / total;
-    $("#rvAvg").textContent = avg.toFixed(1).replace(".", ",");
-    $("#rvStars").textContent = bintang(Math.round(avg));
-    $("#rvCount").textContent = total + " ulasan";
-  } else {
-    // belum ada ulasan: tampilkan foto kue, bukan skor kosong
-    $("#rvSum").className = "rv-foto";
-    $("#rvSum").innerHTML = '<img src="foto/mika-500g.jpg" width="1200" height="900" alt="Kue tori dalam kemasan mika 500 g">';
-    
+  const form = $("#rvForm"); if (!form) return;
+  const err = $("#rvErr"), kirim = $("#rvKirim");
+  let daftar = [];
+  const foto = '<img src="foto/mika-500g.jpg" width="1200" height="900" alt="Kue tori dalam kemasan mika 500 g">';
+  function gambar(gagal){
+    const total = daftar.length, sum = $("#rvSum");
+    sum.classList.toggle("rv-sum", !!total); sum.classList.toggle("rv-foto", !total);
+    if (total) {
+      const avg = daftar.reduce((t, u) => t + u.n, 0) / total;
+      sum.innerHTML = '<span class="rv-avg">' + avg.toFixed(1).replace(".", ",") + '</span><span class="rv-stars" aria-hidden="true">' + bintang(Math.round(avg)) + '</span><span class="rv-count">' + total + ' ulasan</span><div class="rv-bars">' +
+        [5, 4, 3, 2, 1].map(k => { const c = daftar.filter(u => u.n === k).length;
+          return '<div class="rv-bar"><span>' + k + '★</span><i><b style="width:' + c / total * 100 + '%"></b></i><span>' + c + "</span></div>"; }).join("") + "</div>";
+    } else sum.innerHTML = foto;
+    $("#rvGrid").innerHTML = total ? daftar.map(kartuUlasan).join("") : gagal
+      ? '<div class="rv-empty"><h3>Ulasan belum bisa dimuat</h3><p>Periksa sambungan internet Anda, lalu muat ulang halaman ini.</p></div>'
+      : '<div class="rv-empty"><h3>Ulasan pertama bisa dari Anda</h3><p>Sudah mencoba kue tori kami? Tulis di formulir, langsung tampil di sini.</p><a class="btn btn-rasp btn-sm" href="#tulis">Tulis ulasan</a></div>';
   }
-  if (total) $("#rvBars").innerHTML = [5, 4, 3, 2, 1].map(k => {
-    const c = ULASAN.filter(u => u.n === k).length, pct = total ? c / total * 100 : 0;
-    return '<div class="rv-bar"><span>' + k + '★</span><i><b style="width:' + pct + '%"></b></i><span>' + c + "</span></div>";
-  }).join("");
-  $("#rvGrid").innerHTML = total
-    ? ULASAN.map((u, i) =>
-        '<figure class="rv-card"><span class="rv-q" aria-hidden="true">“</span><span class="stars" aria-label="' + u.n + ' dari 5 bintang">' + bintang(u.n) + "</span><blockquote>" + esc(u.isi) + "</blockquote>" +
-        '<figcaption><span class="av" style="background:' + C[i % C.length] + '">' + esc(u.nama[0]) + "</span><span><b>" + esc(u.nama) + "</b><small>" + esc(u.ket || "") + "</small></span>" +
-        (u.produk ? '<span class="rv-tag">' + esc(u.produk) + "</span>" : "") + "</figcaption></figure>").join("")
-    : '<div class="rv-empty"><span class="rv-q" aria-hidden="true">“</span><h3>Ulasan pertama bisa dari Anda.</h3><p>Belum ada ulasan yang ditampilkan. Sudah mencoba kue tori kami? Ceritakan pengalaman Anda, nanti tampil di sini.</p><a class="btn btn-rasp btn-sm" href="#tulis">Tulis ulasan</a></div>';
+  $("#rvSum").classList.add("rv-foto"); $("#rvSum").classList.remove("rv-sum"); $("#rvSum").innerHTML = foto;
+  ambilUlasan().then(d => { daftar = d; gambar(); }).catch(() => gambar(true));
 
   $("#rvProduk").innerHTML = MENU.map(m => "<option>" + esc(m.nama) + "</option>").join("");
-  $("#rvForm").addEventListener("submit", e => {
-    e.preventDefault();
-    const nama = $("#rvNama").value.trim(), isi = $("#rvIsi").value.trim();
-    const n = Number($("#rvForm").querySelector('input[name="n"]:checked').value);
-    if (!nama || !isi) { $("#rvErr").textContent = "Isi nama dan ulasan Anda dulu, ya."; return; }
-    $("#rvErr").textContent = "";
-    const teks = ["Halo " + DATA.nama + ", saya mau kirim ulasan:", "", "Nama: " + nama, "Produk: " + $("#rvProduk").value, "Nilai: " + bintang(n) + " (" + n + "/5)", "Ulasan: " + isi];
-    window.open(waBase + "?text=" + encodeURIComponent(teks.join("\n")), "_blank", "noopener");
+  const p = pesanan(), n0 = Number(new URLSearchParams(location.search).get("n"));
+  if (p) { $("#rvNama").value = p.nama || ""; if (p.produk) $("#rvProduk").value = p.produk; }
+  if (n0 >= 1 && n0 <= 5) $("#r" + Math.round(n0)).checked = true;
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault(); if (kirim.disabled) return;
+    const u = {nama:$("#rvNama").value.trim(), produk:$("#rvProduk").value, n:Number(form.querySelector('input[name="n"]:checked').value), isi:$("#rvIsi").value.trim(), situs:$("#rvSitus").value};
+    if (!u.nama || u.isi.length < 3) { err.textContent = "Isi nama dan ulasan Anda dulu, ya."; return; }
+    err.textContent = ""; kirim.disabled = true; kirim.textContent = "Mengirim…";
+    try {
+      const r = await fetch("api/ulasan", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(u)});
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "Ulasan belum tersimpan. Coba sebentar lagi.");
+      store.set("tori-ulasan-saya", d);
+      const o = pesanan(); if (o) store.set("tori-pesanan", {...o, selesai:true});
+      daftar = [d, ...daftar.filter(x => x.id !== d.id)]; gambar();
+      $("#rvIsi").value = ""; $("#rvOk").hidden = false;
+      const g = $("#rvGrid"); g.classList.remove("pre"); g.firstElementChild.classList.add("baru");
+      g.scrollIntoView({behavior: tenang ? "auto" : "smooth", block:"center"});
+    } catch(x) {
+      err.textContent = x instanceof TypeError ? "Tidak ada sambungan internet. Tulisan Anda masih ada, coba kirim lagi." : x.message;
+    } finally { kirim.disabled = false; kirim.textContent = "Kirim ulasan"; }
   });
+  form.addEventListener("input", () => { $("#rvOk").hidden = true; });
+})();
+
+/* ajakan menulis ulasan: setelah pesanan dikirim, dan lagi setelah kue diterima */
+(() => {
+  const d = document.createElement("dialog"); d.className = "ajakan"; d.setAttribute("aria-labelledby", "ajJudul"); document.body.appendChild(d);
+  const simpan = x => { const o = pesanan(); if (o) store.set("tori-pesanan", {...o, ...x}); };
+  const buka = isi => {
+    if (d.open) return;
+    d.innerHTML = '<button type="button" class="x" data-tutup aria-label="Tutup"><svg class="lc" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>' + isi;
+    d.showModal();
+  };
+  const bintangPilih = '<div class="aj-bintang" role="group" aria-label="Beri nilai">' + [1, 2, 3, 4, 5].map(n =>
+    '<a href="ulasan.html?n=' + n + '#tulis" aria-label="' + n + ' bintang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg></a>').join("") + "</div>";
+  d.addEventListener("click", e => {
+    if (e.target.closest("[data-usai]")) simpan({selesai:true});
+    if (e.target === d || e.target.closest("[data-tutup],[data-usai],a")) d.close();
+  });
+
+  $("#sendWa").addEventListener("click", () => {
+    const items = cartItems(); if (!items.length) return;
+    const nama = $("#oNama").value.trim();
+    store.set("tori-pesanan", {nama, produk:items[0].nama, terima:Date.parse($("#oTgl").value + "T" + ($("#oJam").value || "10:00") + ":00+08:00"), tanya:0});
+    setTimeout(() => {
+      document.body.classList.remove("cart-open"); $("#drawer").setAttribute("aria-hidden", true);
+      buka('<h2 id="ajJudul">Terima kasih' + (nama ? ", " + esc(nama) : "") + '!</h2><p>Pastikan pesan di WhatsApp sudah terkirim. Sudah pernah mencoba kue tori kami? Beri nilai dan tulis ulasan Anda.</p>' + bintangPilih +
+        '<button type="button" class="btn btn-ghost btn-sm" data-tutup>Nanti, setelah kue diterima</button>');
+    }, 700);
+  });
+
+  // dua jam setelah waktu terima, paling banyak tiga kali, sehari sekali
+  const o = pesanan();
+  if (o && !o.selesai && !$("#rvForm") && Date.now() > o.terima + 7200000 && o.tanya < 3 && Date.now() - (o.ditanya || 0) > 72000000) {
+    setTimeout(() => {
+      if (document.body.classList.contains("cart-open") || d.open) return;
+      simpan({tanya:o.tanya + 1, ditanya:Date.now()});
+      buka('<h2 id="ajJudul">Bagaimana kue torinya' + (o.nama ? ", " + esc(o.nama) : "") + '?</h2><p>Ketuk bintangnya, lalu tulis ulasan singkat. Ulasan Anda langsung tampil di website.</p>' + bintangPilih +
+        '<button type="button" class="btn btn-ghost btn-sm" data-usai>Tidak, terima kasih</button>');
+    }, 1500);
+  }
 })();
 
 /* muncul saat di-scroll: hanya untuk elemen di bawah layar pertama */

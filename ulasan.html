@@ -116,12 +116,7 @@
       <h1>Ulasan dari yang sudah <span class="rasp">mencoba</span></h1>
       <p class="lead">Cerita jujur dari pelanggan kue tori kami. Sudah pernah mencoba? Bagikan pengalaman Anda di bawah.</p>
     </div>
-    <div class="rv-sum reveal" id="rvSum" aria-live="polite">
-      <span class="rv-avg" id="rvAvg">–</span>
-      <span class="rv-stars" id="rvStars" aria-hidden="true"></span>
-      <span class="rv-count" id="rvCount">Belum ada ulasan</span>
-      <div class="rv-bars" id="rvBars"></div>
-    </div>
+    <div class="rv-foto reveal" id="rvSum" aria-live="polite"></div>
   </div>
 </section>
 
@@ -135,7 +130,7 @@
   <div class="wrap rv-write-in">
     <div class="sec-head reveal" style="margin-bottom:0">
       <h2>Bagaimana rasanya <span class="rasp">menurut Anda?</span></h2>
-      <p class="lead">Ulasan dikirim ke pemilik toko lewat WhatsApp, lalu ditampilkan di halaman ini setelah dicek.</p>
+      <p class="lead">Tulis di sini, langsung tampil di halaman ini. Nama dan ulasan Anda bisa dibaca semua pengunjung.</p>
     </div>
     <form class="rv-form reveal" id="rvForm" novalidate>
       <fieldset class="rate">
@@ -148,7 +143,9 @@
       <div class="field"><label for="rvProduk">Produk yang dicoba</label><select id="rvProduk"></select></div>
       <div class="field"><label for="rvIsi">Ulasan</label><textarea id="rvIsi" rows="4" required maxlength="400" placeholder="Ceritakan rasa, tekstur, atau momen Anda menikmatinya"></textarea></div>
       <p class="hint" id="rvErr" role="alert"></p>
-      <button class="btn btn-rasp" type="submit"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>Kirim ulasan lewat WhatsApp</button>
+      <div class="jebak" aria-hidden="true"><label>Situs<input id="rvSitus" tabindex="-1" autocomplete="off"></label></div>
+      <button class="btn btn-rasp" type="submit" id="rvKirim">Kirim ulasan</button>
+      <p class="rv-ok" id="rvOk" role="status" hidden>Terima kasih, ulasan Anda sudah tampil di atas.</p>
     </form>
   </div>
 </section>
