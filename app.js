@@ -3,10 +3,8 @@
    ========================================================= */
 const DATA = {
   nama: "Tori Kendari",
-  wa: "6281234929603",              // nomor WhatsApp toko (0812-3492-9603), format 62xxxx tanpa + dan spasi
-  alamat: "Jl. Mekar Indah, Bumi Mekar Residence, Kendari, Sulawesi Tenggara",
-  maps: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Jl. Mekar Indah, Bumi Mekar Residence, Kendari"),
-  email: "yulisal53@gmail.com",
+  wa: "6282255871937",              // nomor WhatsApp toko (0822-5587-1937), format 62xxxx tanpa + dan spasi
+  email: "septyadimadao07@gmail.com",
   instagram: "https://instagram.com/lisaolshopkendari",
   // jam buka per hari (0 = Minggu). null = tutup
   jam: [["08:00","20:00"],["08:00","20:00"],["08:00","20:00"],["08:00","20:00"],["08:00","20:00"],["08:00","20:00"],["08:00","20:00"]]
@@ -58,9 +56,7 @@ $$(".wa-link").forEach(a => a.href = waBase + "?text=" + encodeURIComponent("Hal
 const waTampil = "+" + DATA.wa.replace(/^(\d{2})(\d{3})(\d{4})(\d+)$/, "$1 $2-$3-$4");
 $$(".wa-num").forEach(el => el.textContent = waTampil);
 isi("#waNum", el => el.textContent = waTampil);
-isi("#alamat", el => el.textContent = DATA.alamat);
 isi("#email", el => el.textContent = DATA.email);
-isi("#mapsLink", el => el.href = DATA.maps);
 isi("#igLink", el => el.href = DATA.instagram);
 isi("#year", el => el.textContent = new Date().getFullYear());
 isi("#copyWa", el => el.addEventListener("click", e => {

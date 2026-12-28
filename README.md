@@ -10,7 +10,7 @@ Setiap menu punya halaman sendiri dan selalu terbuka dari paling atas.
 | `produk.html` | Semua produk dengan tombol +, plus tabel daftar harga |
 | `pesan.html` | Pengalihan lama ke `produk.html#hitung` (hitung pesanan kini ada di halaman Produk) |
 | `tentang.html` | Tentang kue tori dan tips menyimpan |
-| `lokasi.html` | Alamat, jam buka, WhatsApp, email |
+| `lokasi.html` | Kontak (toko online): jam layanan, WhatsApp, email |
 
 Kotak pesanan (tombol kanan bawah) ada di semua halaman dan isinya tetap terbawa saat pindah halaman. Header, footer dan kotak pesanan ada di setiap file HTML, jadi kalau mengubahnya, ubah di keempat file utama.
 
@@ -18,9 +18,8 @@ Kotak pesanan (tombol kanan bawah) ada di semua halaman dan isinya tetap terbawa
 | Data | Isi sekarang | Lokasi |
 |---|---|---|
 | Nama | Tori Kendari | `DATA.nama` + teks di `index.html` |
-| WhatsApp | 0812-3492-9603 | `DATA.wa` |
-| Alamat | Jl. Mekar Indah, Bumi Mekar Residence, Kendari | `DATA.alamat`, `DATA.maps` |
-| Email | yulisal53@gmail.com | `DATA.email` |
+| WhatsApp | 0822-5587-1937 | `DATA.wa` |
+| Email | septyadimadao07@gmail.com | `DATA.email` |
 | Instagram | @lisaolshopkendari | `DATA.instagram` |
 | Jam buka | Setiap hari 08.00–20.00 WITA | `DATA.jam` |
 | Produk & harga | Kue Tori 500 g Rp45.000, 1 kg Rp85.000; pouch 1 kg Rp85.000, 500 g Rp47.000, 250 g Rp25.000 | `MENU` |
