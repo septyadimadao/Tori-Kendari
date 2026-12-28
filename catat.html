@@ -33,14 +33,17 @@
     <div><span>Pesanan aktif</span><b id="aAktif">0</b></div>
     <div><span>Belum dibayar</span><b id="aBelum">Rp 0</b></div>
     <div><span>Omzet bulan ini</span><b id="aBulan">Rp 0</b></div>
+    <div><span>Untung bulan ini</span><b id="aUntung">Rp 0</b></div>
   </div>
   <div class="alat">
     <div class="tab" role="group" aria-label="Tampilkan">
       <button type="button" data-tab="aktif" aria-pressed="true">Aktif</button><button type="button" data-tab="selesai" aria-pressed="false">Selesai</button><button type="button" data-tab="batal" aria-pressed="false">Batal</button>
     </div>
     <input id="cari" type="search" placeholder="Cari nama, nomor, alamat" aria-label="Cari pesanan">
+    <button id="aturModal" class="polos" type="button">Harga modal</button>
     <button id="unduh" class="polos" type="button">Unduh untuk Excel</button>
   </div>
+  <div class="pesanModal" id="pesanModal" hidden><p>Isi harga beli Anda dari pemasok supaya untungnya terhitung.</p><button type="button" class="kedua" id="isiModal">Isi harga modal</button></div>
   <p class="salah" id="salahPapan" role="alert"></p>
   <div id="daftar"></div>
 </main>
@@ -72,13 +75,24 @@
       <label id="wOngkir">Ongkir (Rp)<input name="ongkir" inputmode="numeric" value="0"></label>
     </div>
     <p class="info" id="infoOngkir"></p>
+    <label id="wToko">Ongkir yang Anda tanggung (Rp)<input name="ongkirToko" inputmode="numeric" value="0"></label>
     <label id="wAlamat">Alamat antar<input name="alamat" maxlength="200" autocomplete="off"></label>
     <label>Catatan <i>boleh kosong</i><input name="catatan" maxlength="300" autocomplete="off"></label>
-    <label id="wStatus">Status<select name="status"><option value="baru">Baru</option><option value="dibuat">Sedang dibuat</option><option value="diantar">Diantar / siap diambil</option><option value="selesai">Selesai</option><option value="batal">Batal</option></select></label>
+    <label id="wStatus">Status<select name="status"><option value="baru">Baru</option><option value="dibuat">Dipesan ke pemasok</option><option value="diantar">Diantar / siap diambil</option><option value="selesai">Selesai</option><option value="batal">Batal</option></select></label>
     <label class="centang"><input name="lunas" type="checkbox"> Sudah dibayar</label>
     <p class="salah" id="salahPesan" role="alert"></p>
-    <div class="kaki"><div><span>Total</span><b id="total">Rp 0</b></div><button class="utama" type="submit" id="simpan">Simpan</button></div>
+    <div class="kaki"><div><span>Total</span><b id="total">Rp 0</b><span id="untung"></span></div><button class="utama" type="submit" id="simpan">Simpan</button></div>
     <button type="button" class="hapus" id="hapus">Hapus pesanan ini</button>
+  </form>
+</dialog>
+<dialog id="lembarModal" aria-labelledby="judulModal">
+  <form id="fModal" novalidate>
+    <div class="kepala"><h2 id="judulModal">Harga modal</h2><button type="button" class="polos" id="tutupModal">Tutup</button></div>
+    <p class="info">Harga beli Anda dari pemasok. Hanya terlihat di halaman ini.</p>
+    <div class="dua"><label>Mika 500 g (Rp)<input name="q500" inputmode="numeric" autocomplete="off"></label><label>Mika 1 kg (Rp)<input name="q1kg" inputmode="numeric" autocomplete="off"></label></div>
+    <p class="info">Kalau harga pemasok berubah, pesanan lama tetap memakai modal yang lama.</p>
+    <p class="salah" id="salahModal" role="alert"></p>
+    <button class="utama" type="submit">Simpan harga modal</button>
   </form>
 </dialog>
 <script src="catat.js"></script>

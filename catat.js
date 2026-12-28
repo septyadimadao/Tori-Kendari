@@ -5,13 +5,17 @@ const esc = t => String(t).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"
 const hariKe = n => new Date(Date.now() + 8 * 3600e3 + n * 864e5).toISOString().slice(0, 10); // waktu WITA
 const tglTeks = (s, o = { weekday: "long", day: "numeric", month: "long" }) => new Date(s + "T00:00").toLocaleDateString("id-ID", o);
 const kg = o => o.q500 * .5 + o.q1kg, kgTeks = n => n.toLocaleString("id-ID") + " kg";
-let HARGA = { q500: 50000, q1kg: 95000 }, daftar = [], tab = "aktif", sedang = null;
+let HARGA = { q500: 50000, q1kg: 95000 }, MODAL = null, daftar = [], tab = "aktif", sedang = null;
 const kue = o => { const h = o.harga || HARGA; return o.q500 * h.q500 + o.q1kg * h.q1kg; };
 const total = o => kue(o) + (o.cara === "ambil" ? 0 : o.ongkir);
+const modal = o => { const m = o.modal || MODAL; return m ? o.q500 * m.q500 + o.q1kg * m.q1kg : null; };
+const ongkirToko = o => o.cara === "ambil" ? 0 : o.ongkirToko || 0; // ongkir yang ditanggung toko mengurangi untung
+const untung = o => { const m = modal(o); return m === null ? null : kue(o) - m - ongkirToko(o); };
+const rpm = n => n < 0 ? "−" + rp(-n) : rp(n);
 const isi = o => [o.q500 && o.q500 + " mika 500 g", o.q1kg && o.q1kg + " mika 1 kg"].filter(Boolean).join(", ");
 const waNomor = s => { s = s.replace(/\D/g, ""); return s.startsWith("0") ? "62" + s.slice(1) : s.startsWith("8") ? "62" + s : s; };
-const LANJUT = { baru: ["dibuat", "Mulai dibuat"], dibuat: ["diantar", "Siap diantar"], diantar: ["selesai", "Selesai"] };
-const NAMA = { baru: "Baru", dibuat: "Sedang dibuat", diantar: "Diantar / siap diambil", selesai: "Selesai", batal: "Batal" };
+const LANJUT = { baru: ["dibuat", "Sudah dipesan ke pemasok"], dibuat: ["diantar", "Siap diantar"], diantar: ["selesai", "Selesai"] };
+const NAMA = { baru: "Baru", dibuat: "Dipesan ke pemasok", diantar: "Diantar / siap diambil", selesai: "Selesai", batal: "Batal" };
 
 async function minta(data) {
   let r;
@@ -23,7 +27,7 @@ async function minta(data) {
 }
 function layar(masuk) { $("#pintu").hidden = masuk; $("#papan").hidden = $("#tambah").hidden = $("#keluar").hidden = !masuk; if (!masuk && $("#lembar").open) $("#lembar").close(); }
 async function muat() {
-  try { const j = await minta(); daftar = j.daftar; HARGA = j.harga; layar(true); $("#salahPapan").textContent = ""; gambar(); }
+  try { const j = await minta(); daftar = j.daftar; HARGA = j.harga; MODAL = j.modal; layar(true); $("#salahPapan").textContent = ""; gambar(); }
   catch (e) {
     if (e.kode === 401 || e.kode === 503) { layar(false); $("#salahMasuk").textContent = e.kode === 503 ? e.message : ""; }
     else { layar(true); $("#salahPapan").textContent = e.message; }
@@ -49,6 +53,7 @@ function kartu(o) {
   const n = LANJUT[o.status], w = waNomor(o.wa);
   return '<article class="pes" data-id="' + o.id + '"><div class="baris"><b>' + esc(o.nama) + "</b><strong>" + rp(total(o)) + "</strong></div><p>" + isi(o) + "</p>" +
     '<p class="kecil">' + (o.jam ? "Pukul " + o.jam.replace(":", ".") + " · " : "") + (o.cara === "ambil" ? "Ambil sendiri" : "Diantar" + (o.alamat ? " ke " + esc(o.alamat) : "") + (o.ongkir ? ", ongkir " + rp(o.ongkir) : "")) + "</p>" +
+    (untung(o) === null || o.status === "batal" ? "" : '<p class="kecil">Modal ' + rp(modal(o)) + (ongkirToko(o) ? " + ongkir " + rp(ongkirToko(o)) : "") + ' · <span class="' + (untung(o) < 0 ? 'blm">Rugi ' + rp(-untung(o)) : 'ya">Untung ' + rp(untung(o))) + "</span></p>") +
     (o.catatan ? '<p class="kecil">Catatan: ' + esc(o.catatan) + "</p>" : "") +
     '<p class="cap">' + NAMA[o.status] + (o.status === "batal" ? "" : ' · <span class="' + (o.lunas ? 'ya">Sudah dibayar' : 'blm">Belum dibayar') + "</span>") + "</p>" +
     '<div class="tombol">' + (n ? '<button type="button" class="kedua maju" data-aksi="maju">' + (n[0] === "diantar" && o.cara === "ambil" ? "Siap diambil" : n[1]) + "</button>" : "") +
@@ -56,16 +61,23 @@ function kartu(o) {
     '<button type="button" class="kedua" data-aksi="ubah">Ubah</button>' +
     (w ? '<a class="kedua" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + w + "?text=" + encodeURIComponent(aktif(o) ? rincian(o) : "Halo " + o.nama + ",") + '">Chat WA</a>' : "") + "</div></article>";
 }
+function pasok(a) { // yang masih harus dipesan ke pemasok untuk tanggal ini
+  const b = a.filter(o => o.status === "baru"); if (!b.length) return "";
+  const s = { q500: b.reduce((n, o) => n + o.q500, 0), q1kg: b.reduce((n, o) => n + o.q1kg, 0) }, m = b.reduce((n, o) => n + (modal(o) || 0), 0);
+  return '<p class="pasok">Pesan ke pemasok: ' + isi(s) + (m ? " = " + rp(m) : "") + "</p>";
+}
 function gambar() {
   const jalan = daftar.filter(aktif), sah = daftar.filter(o => o.status !== "batal"), bln = hariKe(0).slice(0, 7), jml = (a, f) => a.reduce((s, o) => s + f(o), 0);
   $("#aAktif").textContent = jalan.length;
   $("#aBelum").textContent = rp(jml(sah.filter(o => !o.lunas), total));
   $("#aBulan").textContent = rp(jml(sah.filter(o => o.tgl.startsWith(bln)), kue));
+  $("#aUntung").textContent = MODAL || sah.some(o => o.modal) ? rpm(jml(sah.filter(o => o.tgl.startsWith(bln)), o => untung(o) || 0)) : "–";
+  $("#pesanModal").hidden = !!MODAL;
   const l = daftar.filter(o => (tab === "aktif" ? aktif(o) : o.status === tab) && cocok(o)).sort((a, b) => (tab === "aktif" ? 1 : -1) * ((a.tgl + (a.jam || "99")) < (b.tgl + (b.jam || "99")) ? -1 : 1));
   const g = new Map(); l.forEach(o => g.set(o.tgl, [...(g.get(o.tgl) || []), o]));
   $("#daftar").innerHTML = [...g].map(([t, a]) => {
     const s = { q500: jml(a, o => o.q500), q1kg: jml(a, o => o.q1kg) }, dekat = t === hariKe(0) ? "Hari ini, " : t === hariKe(1) ? "Besok, " : "", lewat = tab === "aktif" && t < hariKe(0);
-    return '<section class="hari' + (lewat ? " lewat" : "") + '"><h3>' + (lewat ? "Terlewat, " : dekat) + tglTeks(t) + "</h3><p>" + (tab === "aktif" ? "Siapkan " : "") + isi(s) + " (" + kgTeks(kg(s)) + ")</p>" + a.map(kartu).join("") + "</section>";
+    return '<section class="hari' + (lewat ? " lewat" : "") + '"><h3>' + (lewat ? "Terlewat, " : dekat) + tglTeks(t) + "</h3><p>" + isi(s) + " (" + kgTeks(kg(s)) + ")</p>" + pasok(a)  + a.map(kartu).join("") + "</section>";
   }).join("") || '<p class="kosong">' + ($("#cari").value.trim() ? "Tidak ada yang cocok." : tab === "aktif" ? "Belum ada pesanan aktif. Tekan “Catat pesanan” untuk mulai." : "Belum ada pesanan di sini.") + "</p>";
 }
 async function simpan(o) { const h = await minta({ aksi: "simpan", pesanan: o }), i = daftar.findIndex(x => x.id === h.id); if (i < 0) daftar.unshift(h); else daftar[i] = h; gambar(); }
@@ -81,26 +93,28 @@ document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click",
 $("#cari").addEventListener("input", gambar);
 $("#unduh").addEventListener("click", () => {
   const sel = v => { v = String(v); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-  const b = [["Tanggal diterima", "Jam", "Nama", "WhatsApp", "Mika 500 g", "Mika 1 kg", "Harga kue", "Ongkir", "Total", "Pengambilan", "Alamat", "Catatan", "Status", "Dibayar", "Dicatat"],
-    ...[...daftar].sort((a, b) => a.tgl < b.tgl ? -1 : 1).map(o => [o.tgl, o.jam, o.nama, o.wa, o.q500, o.q1kg, kue(o), o.cara === "ambil" ? 0 : o.ongkir, total(o), o.cara === "ambil" ? "Ambil sendiri" : "Diantar", o.alamat, o.catatan, NAMA[o.status], o.lunas ? "Ya" : "Belum", new Date(o.t + 8 * 3600e3).toISOString().slice(0, 10)])];
+  const b = [["Tanggal diterima", "Jam", "Nama", "WhatsApp", "Mika 500 g", "Mika 1 kg", "Harga kue", "Ongkir", "Total", "Modal", "Ongkir ditanggung toko", "Untung", "Pengambilan", "Alamat", "Catatan", "Status", "Dibayar", "Dicatat"],
+    ...[...daftar].sort((a, b) => a.tgl < b.tgl ? -1 : 1).map(o => [o.tgl, o.jam, o.nama, o.wa, o.q500, o.q1kg, kue(o), o.cara === "ambil" ? 0 : o.ongkir, total(o), modal(o) ?? "", ongkirToko(o), untung(o) ?? "", o.cara === "ambil" ? "Ambil sendiri" : "Diantar", o.alamat, o.catatan, NAMA[o.status], o.lunas ? "Ya" : "Belum", new Date(o.t + 8 * 3600e3).toISOString().slice(0, 10)])];
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + b.map(r => r.map(sel).join(";")).join("\r\n")], { type: "text/csv" }));
   a.download = "pesanan-tori-" + hariKe(0) + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 });
 
 /* formulir */
 const F = $("#fPesan").elements, angka = s => parseInt(String(s).replace(/\D/g, ""), 10) || 0;
-const ambil = () => ({ ...(sedang ? { id: sedang.id, harga: sedang.harga } : {}), nama: F.nama.value, wa: F.wa.value, q500: angka(F.q500.value), q1kg: angka(F.q1kg.value), tgl: F.tgl.value, jam: F.jam.value, cara: F.cara.value, ongkir: F.cara.value === "ambil" ? 0 : angka(F.ongkir.value), alamat: F.cara.value === "ambil" ? "" : F.alamat.value, catatan: F.catatan.value, status: F.status.value, lunas: F.lunas.checked });
+const ambil = () => ({ ...(sedang ? { id: sedang.id, harga: sedang.harga, modal: sedang.modal } : {}), nama: F.nama.value, wa: F.wa.value, q500: angka(F.q500.value), q1kg: angka(F.q1kg.value), tgl: F.tgl.value, jam: F.jam.value, cara: F.cara.value, ongkir: F.cara.value === "ambil" ? 0 : angka(F.ongkir.value), ongkirToko: F.cara.value === "ambil" || $("#wToko").hidden ? 0 : angka(F.ongkirToko.value), alamat: F.cara.value === "ambil" ? "" : F.alamat.value, catatan: F.catatan.value, status: F.status.value, lunas: F.lunas.checked });
 function segar() {
-  const o = ambil(), antar = o.cara === "antar";
+  $("#wToko").hidden = F.cara.value === "ambil" || (kg({ q500: angka(F.q500.value), q1kg: angka(F.q1kg.value) }) < GRATIS_KG && !angka(F.ongkirToko.value));
+  const o = ambil(), antar = o.cara === "antar", u = untung(o);
+  $("#untung").textContent = u === null || !kue(o) ? "" : u < 0 ? "Rugi " + rp(-u) : "Untung " + rp(u); $("#untung").style.color = u < 0 ? "var(--bata)" : "";
   $("#wAlamat").hidden = $("#wOngkir").hidden = !antar;
   $("#total").textContent = rp(total(o));
-  $("#infoOngkir").textContent = !antar ? "" : kg(o) >= GRATIS_KG ? "Pesanan " + kgTeks(kg(o)) + ": gratis ongkir, isi 0." : o.ongkir ? "" : "Ongkir ditanggung pembeli. Isi kalau biayanya sudah diketahui.";
+  $("#infoOngkir").textContent = !antar ? "" : kg(o) >= GRATIS_KG ? "Pesanan " + kgTeks(kg(o)) + ": gratis ongkir untuk pembeli, isi 0. Biaya kirimnya isi di bawah." : o.ongkir ? "" : "Ongkir ditanggung pembeli. Isi kalau biayanya sudah diketahui.";
   $("#infoTgl").textContent = !sedang && o.tgl && o.tgl < hariKe(1) ? "Tanggal ini kurang dari sehari sebelumnya." : "";
 }
 function buka(o) {
   sedang = o || null; $("#fPesan").reset();
-  const d = o || { tgl: hariKe(1), status: "baru", cara: "antar", q500: 0, q1kg: 0, ongkir: 0 };
-  for (const k of ["nama", "wa", "q500", "q1kg", "tgl", "jam", "cara", "ongkir", "alamat", "catatan", "status"]) F[k].value = d[k] ?? "";
+  const d = o || { tgl: hariKe(1), status: "baru", cara: "antar", q500: 0, q1kg: 0, ongkir: 0, ongkirToko: 0 };
+  for (const k of ["nama", "wa", "q500", "q1kg", "tgl", "jam", "cara", "ongkir", "ongkirToko", "alamat", "catatan", "status"]) F[k].value = d[k] ?? (k === "ongkirToko" ? 0 : "");
   F.lunas.checked = !!d.lunas; $("#judul").textContent = o ? "Ubah pesanan" : "Catat pesanan";
   $("#tempel").hidden = !!o; $("#tempel").open = false; $("#teks").value = ""; $("#hapus").hidden = $("#wStatus").hidden = !o;
   $("#salahPesan").textContent = $("#infoBaca").textContent = ""; segar(); $("#lembar").showModal(); $("#lembar").scrollTop = 0;
@@ -117,6 +131,18 @@ $("#fPesan").addEventListener("submit", async e => {
 $("#hapus").addEventListener("click", async () => {
   if (!sedang || !confirm("Hapus pesanan " + sedang.nama + " selamanya? Kalau hanya dibatalkan, ubah statusnya menjadi Batal.")) return;
   try { await minta({ aksi: "hapus", id: sedang.id }); daftar = daftar.filter(x => x.id !== sedang.id); gambar(); $("#lembar").close(); } catch (x) { $("#salahPesan").textContent = x.message; }
+});
+
+/* harga modal */
+const FM = $("#fModal").elements;
+const bukaModal = () => { FM.q500.value = MODAL?.q500 || ""; FM.q1kg.value = MODAL?.q1kg || ""; $("#salahModal").textContent = ""; $("#lembarModal").showModal(); };
+$("#aturModal").addEventListener("click", bukaModal); $("#isiModal").addEventListener("click", bukaModal);
+$("#tutupModal").addEventListener("click", () => $("#lembarModal").close());
+$("#fModal").addEventListener("submit", async e => {
+  e.preventDefault(); const b = $("#fModal .utama"); if (b.disabled) return; b.disabled = true;
+  try { MODAL = (await minta({ aksi: "modal", modal: { q500: angka(FM.q500.value), q1kg: angka(FM.q1kg.value) } })).modal; gambar(); $("#lembarModal").close(); }
+  catch (x) { $("#salahModal").textContent = x.message; }
+  b.disabled = false;
 });
 
 /* baca pesan WhatsApp: pesan otomatis dari website, atau chat biasa */
@@ -157,5 +183,5 @@ $("#baca").addEventListener("click", () => {
   const ada = Object.keys(o).map(k => N[k]);
   $("#infoBaca").textContent = ada.length ? "Terisi: " + ada.join(", ") + ". Cek dulu sebelum disimpan." : "Tidak ada yang terbaca. Isi manual di bawah, ya."; segar();
 });
-document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("#papan").hidden && !$("#lembar").open) muat(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("#papan").hidden && !$("#lembar").open && !$("#lembarModal").open) muat(); });
 muat();

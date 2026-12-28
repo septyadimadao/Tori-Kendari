@@ -1,11 +1,12 @@
 // Catatan pesanan, hanya untuk pemilik toko. Disimpan di satu berkas JSON privat pada Vercel Blob.
 // Kata sandi dipasang di Vercel: Settings > Environment Variables > SANDI_ADMIN (minimal 10 karakter).
 // GET  /api/pesanan : semua pesanan (harus sudah masuk)
-// POST /api/pesanan : {aksi:"masuk", sandi} | {aksi:"keluar"} | {aksi:"simpan", pesanan} | {aksi:"hapus", id}
+// POST /api/pesanan : {aksi:"masuk", sandi} | {aksi:"keluar"} | {aksi:"simpan", pesanan} | {aksi:"hapus", id} | {aksi:"modal", modal}
+// Harga modal tidak ditulis di sini karena kode ini bisa dilihat umum; diisi pemilik lewat halaman catatan.
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { get, put } from "@vercel/blob";
 
-const BERKAS = "pesanan.json";
+const BERKAS = "pesanan.json", BERKAS_MODAL = "modal.json";
 const HARGA = { q500: 50000, q1kg: 95000 };
 const STATUS = ["baru", "dibuat", "diantar", "selesai", "batal"];
 const LAMA_MASUK = 30 * 86400; // detik
@@ -39,7 +40,7 @@ const tanggalBenar = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s))
 function periksa(p) {
   const o = {
     nama: rapikan(p.nama, 60), wa: String(p.wa ?? "").replace(/\D/g, "").slice(0, 16),
-    q500: bulat(p.q500, 999), q1kg: bulat(p.q1kg, 999), ongkir: bulat(p.ongkir, 5000000),
+    q500: bulat(p.q500, 999), q1kg: bulat(p.q1kg, 999), ongkir: bulat(p.ongkir, 5000000), ongkirToko: bulat(p.ongkirToko, 5000000),
     tgl: String(p.tgl ?? ""), jam: /^([01]\d|2[0-3]):[0-5]\d$/.test(p.jam) ? p.jam : "",
     cara: p.cara === "ambil" ? "ambil" : "antar", alamat: rapikan(p.alamat, 200), catatan: rapikan(p.catatan, 300),
     status: STATUS.includes(p.status) ? p.status : "baru", lunas: p.lunas === true
@@ -47,11 +48,15 @@ function periksa(p) {
   if (!o.nama) return "Isi nama pemesan dulu.";
   if (o.q500 === null || o.q1kg === null) return "Jumlah pesanan tidak benar.";
   if (!o.q500 && !o.q1kg) return "Isi jumlah mika 500 g atau 1 kg.";
-  if (o.ongkir === null) return "Ongkir tidak benar.";
+  if (o.ongkir === null || o.ongkirToko === null) return "Ongkir tidak benar.";
   if (!tanggalBenar(o.tgl)) return "Pilih tanggal diterima.";
   return o;
 }
 
+async function bacaModal() {
+  const r = await get(BERKAS_MODAL, { access: "private", useCache: false });
+  return r ? JSON.parse(await new Response(r.stream).text()) : null;
+}
 async function baca() {
   const r = await get(BERKAS, { access: "private", useCache: false });
   if (!r) return { daftar: [], etag: null };
@@ -79,7 +84,7 @@ async function tulis(ubah) {
 export async function GET(request) {
   if (!sandi()) return tolak("Kata sandi belum dipasang di Vercel.", 503);
   if (!sudahMasuk(request)) return tolak("Masuk dulu.", 401);
-  try { return json({ daftar: (await baca()).daftar, harga: HARGA }); }
+  try { const [{ daftar }, modal] = await Promise.all([baca(), bacaModal()]); return json({ daftar, harga: HARGA, modal }); }
   catch (e) { console.error("baca pesanan gagal:", e); return tolak("Catatan belum bisa dimuat.", 500); }
 }
 
@@ -117,15 +122,22 @@ export async function POST(request) {
       const o = periksa(b.pesanan || {});
       if (typeof o === "string") return tolak(o, 400);
       const id = b.pesanan.id ? String(b.pesanan.id) : null, baru = randomUUID().slice(0, 8), t = Date.now();
+      const modal = id ? null : await bacaModal();
       let hasil;
       const ada = await tulis(d => {
-        if (!id) return [hasil = { id: baru, t, harga: HARGA, ...o }, ...d];
+        if (!id) return [hasil = { id: baru, t, harga: HARGA, ...(modal ? { modal } : {}), ...o }, ...d];
         const lama = d.find(x => x.id === id);
         if (!lama) return null;
-        hasil = { ...lama, ...o, diubah: t };       // harga lama tetap dipakai
+        hasil = { ...lama, ...o, diubah: t };       // harga dan modal lama tetap dipakai
         return d.map(x => x === lama ? hasil : x);
       });
       return ada ? json(hasil, id ? 200 : 201) : tolak("Pesanan ini sudah tidak ada.", 404);
+    }
+    if (b.aksi === "modal") {
+      const modal = { q500: bulat(b.modal?.q500, 5000000), q1kg: bulat(b.modal?.q1kg, 5000000) };
+      if (!modal.q500 || !modal.q1kg) return tolak("Isi harga modal kedua kemasan.", 400);
+      await put(BERKAS_MODAL, JSON.stringify(modal), { access: "private", contentType: "application/json", cacheControlMaxAge: 60, allowOverwrite: true });
+      return json({ modal });
     }
     if (b.aksi === "hapus") {
       const ada = await tulis(d => d.some(x => x.id === b.id) ? d.filter(x => x.id !== b.id) : null);
