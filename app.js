@@ -333,16 +333,9 @@ renderMenu();
   addEventListener("pageshow", () => document.body.classList.remove("keluar"));
 })();
 
-/* poster beranda: wijen jatuh, kue bergerak mengikuti kursor dan guliran */
+/* poster beranda: kue bergerak mengikuti kursor dan guliran */
 (() => {
   const s = $(".poster"); if (!s || tenang) return;
-  const w = document.createElement("div"); w.className = "wijen"; w.setAttribute("aria-hidden", "true");
-  for (let i = 0; i < 26; i++) {
-    const b = document.createElement("i");
-    b.style.cssText = `left:${Math.random() * 100}%;--u:${7 + Math.random() * 9}px;--t:${6 + Math.random() * 7}s;--d:${-Math.random() * 13}s;--g:${(Math.random() - .5) * 160}px;--r:${Math.random() * 720 - 360}deg`;
-    w.appendChild(b);
-  }
-  s.appendChild(w);
   let x = 0, y = 0, tx = 0, ty = 0, jalan = 0;
   const gambarUlang = () => {
     x += (tx - x) * .09; y += (ty - y) * .09;
@@ -353,7 +346,6 @@ renderMenu();
   const mulai = () => { if (!jalan) jalan = requestAnimationFrame(gambarUlang); };
   if (matchMedia("(hover:hover)").matches) s.addEventListener("pointermove", e => { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; mulai(); }, {passive:true});
   addEventListener("scroll", () => { if (scrollY < s.offsetHeight + 80) mulai(); }, {passive:true});
-  new IntersectionObserver(([e]) => w.classList.toggle("henti", !e.isIntersecting)).observe(s);
 })();
 
 /* cerita rasa: batang tori berputar dan tulisan berganti saat digulir */
