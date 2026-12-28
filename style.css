@@ -538,3 +538,112 @@ footer{padding-bottom:0}
 @media (prefers-reduced-motion:reduce){.btn-rasp{animation:none}}
 /* ikon kartu melayang seirama */
 .feat .ico,.ex-card .ico{animation-delay:0s!important}
+
+
+/* =========================================================
+   TAMPILAN BARU: foto asli, emas dan merah dari label pouch
+   ========================================================= */
+:root{--merah:#8E2A16;--emas:#E8BC5C}
+body::before,body::after{animation:none}
+body::after{display:none}
+h1 .rasp,h2 .rasp,h1 .swash,.hero h1 .swash{animation:none;background:none;color:var(--rasp);-webkit-text-fill-color:currentColor}
+.sec-head h1::after,.sec-head h2::after{display:none}
+.eyebrow{letter-spacing:0;text-transform:none;font-size:1rem}
+.eyebrow::before,.eyebrow::after{display:none}
+.btn,.filter button{text-transform:none;letter-spacing:0;font-size:1rem}
+.btn{padding:.85em 1.5em}
+.btn-sm{font-size:.92rem;padding:.65em 1.15em}
+.btn-rasp{background:var(--emas);animation:none;box-shadow:none}
+.btn-rasp::after{display:none}
+.btn-rasp:hover{background:#F6D88A;box-shadow:none;filter:none}
+.feat::after,.info::after,.tip::after,.ex-card::after,.loc-card::after{display:none}
+.feat .ico{animation:none}
+section+section::before{display:none}
+.fcol h4,.fbrand-logo small,.ptable th,.ptable .pt-grup td,.ptable tr.pt-grup td{letter-spacing:0;text-transform:none;font-size:.95rem}
+.step{border:0;padding:0 0 0 64px;align-content:start}
+.step::before{position:absolute;left:0;top:-4px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:1.4rem;background:var(--merah);color:#FFF3DC}
+.tip{border-style:solid;border-width:1px;background:var(--card)}
+
+/* hero dengan foto sampai tepi layar */
+.hero-foto{padding:0;background:var(--bg);display:grid;align-items:center;min-height:min(680px,calc(100vh - 130px))}
+.hero-foto>.wrap{width:100%;padding-block:48px}
+.hero-foto .hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.hero-img{position:absolute;inset:0 0 0 47%;z-index:0}
+.hero-img img{display:block;width:100%;height:100%;object-fit:cover}
+.hero-img::after{content:"";position:absolute;inset:0 0 0 -2px;background:linear-gradient(90deg,var(--bg) 3px,rgba(28,17,11,.55) 16%,transparent 38%)}
+.hero-foto .lead{max-width:44ch}
+.mulai{color:var(--muted)}
+.mulai b{color:var(--gold-hi);font-size:1.25rem}
+
+/* motif segitiga dari label */
+.emas,footer{position:relative}
+.emas::after,footer::before{content:"";position:absolute;left:0;right:0;width:auto;transform:none;height:14px}
+.emas::after{top:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14'%3E%3Cpath d='M0 0h24L12 14z' fill='%238E2A16'/%3E%3C/svg%3E") repeat-x}
+footer::before{top:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14'%3E%3Cpath d='M0 0h24L12 14z' fill='%23E8BC5C'/%3E%3C/svg%3E") repeat-x}
+
+/* bagian produk: bidang emas, kartu terang */
+.emas{--bg:#E8BC5C;--bg-2:#F7DFA6;--card:#FFF5DC;--ink:#2E140B;--muted:#6A4026;--gold-hi:#5E1A0D;--rasp:#8E2A16;--on-rasp:#FFF3DC;--line:rgba(94,26,13,.2);--shadow:rgba(60,25,8,.6);background:var(--bg);color:var(--ink);padding-block:clamp(56px,6vw,84px)}
+.emas .lead{color:#4A2413}
+.emas .item{background:var(--card);border:0}
+.emas .item:hover{box-shadow:0 20px 34px -22px var(--shadow)}
+.emas .item-art{background:#F3D48C;border:0;overflow:hidden;aspect-ratio:1/1}
+.emas .item-art img{transition:transform .5s}
+.emas .item:hover .item-art img{transform:scale(1.05)}
+.emas .badge{background:var(--merah);color:#FFF3DC;z-index:1;font-size:.82rem}
+.item-body{align-content:start;grid-template-rows:auto auto 1fr}
+.item-foot{align-self:end}
+.emas .item h3{font-size:1.15rem}
+.emas .price{font-size:1.2rem;color:var(--gold-hi)}
+.emas .price small{display:block;font-size:.85rem}
+.emas .add{width:46px;height:46px}
+.emas .btn-ghost{border-color:var(--merah);color:var(--gold-hi);backdrop-filter:none}
+.emas .btn-ghost:hover{background:var(--merah);color:#FFF3DC;box-shadow:none}
+.semua{margin-top:28px;text-align:center}
+
+/* pita foto merah */
+.pita-foto{position:relative;background:#5E1A0D;padding:0;display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+.pita-foto>img{width:100%;height:100%;min-height:420px;object-fit:cover;display:block}
+.pita-foto>.wrap{margin:0;max-width:620px;padding:clamp(36px,5vw,72px) max(16px,4vw);display:grid;gap:24px;align-content:center;justify-items:start}
+.rasa{list-style:none;margin:0;padding:0;display:grid;gap:16px;color:#F3D9B4}
+.rasa b{display:block;font:650 1.3rem/1.3 var(--display);color:var(--gold-hi)}
+
+/* foto di halaman lain */
+.foto-tentang{width:100%;height:auto;border-radius:20px;margin-top:10px}
+.rv-foto img{display:block;width:100%;height:auto;border-radius:20px}
+.b-cake{width:100%;display:grid;place-items:center}
+.b-cake img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px}
+.b-preview .sum{z-index:1;transform:none}
+.chat-foto{background:linear-gradient(rgba(28,17,11,.45),rgba(28,17,11,.7)),url(foto/tori-utama.jpg) center/cover}
+.pin .lc{animation:none}
+.pin .btn .lc{width:1.2em;height:1.2em}
+
+@media (max-width:900px){
+  .hero-foto{display:flex;flex-direction:column-reverse;min-height:0}
+  .hero-foto .hero-grid{grid-template-columns:minmax(0,1fr)}
+  .hero-foto>.wrap{padding-block:4px 40px}
+  .hero-img{position:relative;inset:auto;width:100%;height:min(46vh,380px)}
+  .hero-img::after{background:linear-gradient(transparent 60%,var(--bg))}
+  .pita-foto{grid-template-columns:1fr}
+  .pita-foto>img{min-height:0;height:260px}
+  .steps{gap:28px}
+}
+@media (max-width:520px){
+  .emas .item h3{font-size:1rem}
+  .emas .price{font-size:1.05rem}
+  .emas .item-foot{gap:6px}
+  .emas .add{width:44px;height:44px}
+}
+
+/* dua kemasan mika + pesanan banyak */
+.emas .grid-produk{grid-template-columns:repeat(3,minmax(0,1fr))}
+.emas .grid-produk .item-alt{grid-column:auto}
+.emas .grid-produk .item-art,.emas .grid-produk .item-alt .item-art{aspect-ratio:4/3}
+.item-art{overflow:hidden}
+.item-art img{position:absolute;inset:0}
+.emas .grid-produk .item-body p{display:block}
+@media (max-width:900px){
+  .emas .grid-produk{grid-template-columns:1fr 1fr}
+  .emas .grid-produk .item-alt{grid-column:1/-1}
+  .emas .grid-produk .item-alt .item-art{aspect-ratio:5/2}
+}
+@media (max-width:520px){.emas .grid-produk .item-art{aspect-ratio:1/1}}

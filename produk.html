@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pilih Kue Tori Favoritmu · Tori Kendari</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Pouch 250 g Rp25.000 sampai 1 kg Rp85.000. Kue tori renyah bertabur wijen, pas untuk camilan, hampers dan oleh-oleh. Pesan lewat WhatsApp!">
+<meta name="description" content="Kemasan mika 500 g Rp45.000 dan 1 kg Rp85.000. Kue tori renyah bertabur wijen, pas untuk camilan, hampers dan oleh-oleh. Pesan lewat WhatsApp!">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tori Kendari">
 <meta property="og:locale" content="id_ID">
 <meta property="og:url" content="https://tori-kendari.vercel.app/produk.html">
 <meta property="og:title" content="Pilih Kue Tori Favoritmu · Tori Kendari">
-<meta property="og:description" content="Pouch 250 g Rp25.000 sampai 1 kg Rp85.000. Kue tori renyah bertabur wijen, pas untuk camilan, hampers dan oleh-oleh. Pesan lewat WhatsApp!">
+<meta property="og:description" content="Kemasan mika 500 g Rp45.000 dan 1 kg Rp85.000. Kue tori renyah bertabur wijen, pas untuk camilan, hampers dan oleh-oleh. Pesan lewat WhatsApp!">
 <meta property="og:image" content="https://tori-kendari.vercel.app/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Kue tori renyah bertabur wijen dari Tori Kendari">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Pilih Kue Tori Favoritmu · Tori Kendari">
-<meta name="twitter:description" content="Pouch 250 g Rp25.000 sampai 1 kg Rp85.000. Kue tori renyah bertabur wijen, pas untuk camilan, hampers dan oleh-oleh. Pesan lewat WhatsApp!">
+<meta name="twitter:description" content="Kemasan mika 500 g Rp45.000 dan 1 kg Rp85.000. Kue tori renyah bertabur wijen, pas untuk camilan, hampers dan oleh-oleh. Pesan lewat WhatsApp!">
 <meta name="twitter:image" content="https://tori-kendari.vercel.app/og.jpg">
 <meta name="theme-color" content="#1C110B">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -72,16 +72,6 @@
       <rect x="54" y="34" width="12" height="64" fill="#D9AE5B"/>
       <path d="M60 34c-8-14-26-14-24-2 2 8 16 4 24 2zM60 34c8-14 26-14 24-2-2 8-16 4-24 2z" fill="#F2CF85"/>
     </symbol>
-    <symbol id="i-pouch" viewBox="0 0 120 120">
-      <path d="M30 22h60l6 74c0 4-3 6-6 6H30c-3 0-6-2-6-6z" fill="#E2A93A"/>
-      <path d="M30 22h60v10H30z" fill="#C98A22"/>
-      <path d="M36 27h48" stroke="#8A5A12" stroke-width="2" stroke-dasharray="3 3"/>
-      <rect x="38" y="48" width="44" height="40" rx="8" fill="#FFF3DC" opacity=".35"/>
-      <use href="#stik" x="40" y="56" width="38" height="8" transform="rotate(-14 59 60)"/>
-      <use href="#stik" x="42" y="66" width="38" height="8" transform="rotate(10 61 70)"/>
-      <use href="#stik" x="40" y="76" width="36" height="8" transform="rotate(-6 58 80)"/>
-      <rect x="44" y="38" width="32" height="6" rx="3" fill="#5A2E1E" opacity=".7"/>
-    </symbol>
     <symbol id="i-mark" viewBox="0 0 48 48">
       <circle cx="24" cy="24" r="24" fill="#2E1C12"/>
       <circle cx="24" cy="24" r="22.5" fill="none" stroke="#D9AE5B" stroke-width="1.5"/>
@@ -120,15 +110,12 @@
 </header>
 
 <main>
-<section class="page-first menu" id="menu">
+<section class="page-first menu emas" id="menu">
   <div class="wrap">
     <div class="sec-head reveal">
       <span class="eyebrow">Produk kami</span>
       <h1>Pilih kemasan <span class="rasp">favorit Anda.</span></h1>
       <p class="lead">Ketuk tombol + untuk memasukkan ke kotak pesanan. Pesanan tersusun otomatis dan dikirim lewat WhatsApp.</p>
-    </div>
-    <div class="filter reveal" role="group" aria-label="Saring produk">
-      <button type="button" class="on" data-f="semua" aria-pressed="true">Semua</button><button type="button" data-f="biasa" aria-pressed="false">Kemasan biasa</button><button type="button" data-f="pouch" aria-pressed="false">Pouch</button>
     </div>
     <div class="grid grid-produk" id="grid"></div>
   </div>
@@ -138,7 +125,7 @@
   <div class="wrap b-grid">
     <div class="b-preview reveal" aria-hidden="true">
       <span class="sum" id="bPrice">Rp 85.000</span>
-      <svg viewBox="0 0 120 120" class="b-cake" id="bArt"><use href="#i-kotak"/></svg>
+      <div class="b-cake" id="bArt"></div>
       <span class="b-weight" id="bWeight">1 kg</span>
     </div>
 

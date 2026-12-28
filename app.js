@@ -12,15 +12,12 @@ const DATA = {
 
 // Produk. foto: isi dengan nama file di folder foto/, misalnya "foto/tori-1kg.jpg". Kosong = pakai ilustrasi
 const MENU = [
-  {id:"t500", nama:"Kue Tori 500 g", desc:"Kue tori bertabur wijen dengan manisnya gula aren, kemasan setengah kilo.", harga:45000, unit:"/ 500 g", label:"Kue Tori 500 g", berat:.5, ikon:"tori", foto:"", badge:"Favorit"},
-  {id:"t1kg", nama:"Kue Tori 1 kg", desc:"Kue tori kemasan 1 kg, kuenya diproduksi setiap hari.", harga:85000, unit:"/ kg", label:"Kue Tori 1 kg", berat:1, ikon:"kotak", foto:"", badge:"Lebih hemat"},
-  {id:"p1kg", nama:"Kue Tori pouch 1 kg", desc:"Kemasan pouch 1 kg, rapat dan praktis untuk oleh-oleh.", harga:85000, unit:"/ pouch 1 kg", label:"Pouch 1 kg", berat:1, ikon:"pouch", foto:"", badge:"Pouch"},
-  {id:"p500", nama:"Kue Tori pouch 500 g", desc:"Kemasan pouch setengah kilo.", harga:47000, unit:"/ pouch 500 g", label:"Pouch 500 g", berat:.5, ikon:"pouch", foto:""},
-  {id:"p250", nama:"Kue Tori pouch 250 g", desc:"Pouch kecil 250 gram, pas untuk camilan sendiri.", harga:25000, unit:"/ pouch 250 g", label:"Pouch 250 g", berat:.25, ikon:"pouch", foto:"", badge:"Ukuran kecil"}
+  {id:"t500", nama:"Kue Tori 500 g", desc:"Kue tori bertabur wijen dengan manisnya gula aren, dalam kemasan mika setengah kilo.", harga:45000, unit:"/ 500 g", label:"Kue Tori mika 500 g", berat:.5, ikon:"tori", foto:"foto/tori-500g.jpg", badge:"Favorit"},
+  {id:"t1kg", nama:"Kue Tori 1 kg", desc:"Kemasan mika 1 kg, pas untuk keluarga, acara dan oleh-oleh.", harga:85000, unit:"/ kg", label:"Kue Tori mika 1 kg", berat:1, ikon:"kotak", foto:"foto/tori-1kg.jpg", badge:"Lebih hemat"}
 ];
 
 // Ulasan pelanggan asli. Bagian ulasan tampil otomatis jika daftar ini diisi
-// contoh isi: {nama:"Ibu Rina", ket:"Oleh-oleh keluarga", produk:"Pouch 500 g", isi:"Renyah dan manisnya pas.", n:5}
+// contoh isi: {nama:"Ibu Rina", ket:"Oleh-oleh keluarga", produk:"Kue Tori 500 g", isi:"Renyah dan manisnya pas.", n:5}
 const ULASAN = [];
 
 /* ========================================================= */
@@ -168,17 +165,21 @@ const shake = () => { const f = $("#cartFab"); f.classList.remove("shake"); void
   renderCart();
 })();
 
+/* gambar produk: foto jika ada, kalau tidak pakai ilustrasi */
+const gambar = m => m.foto ? '<img src="' + esc(m.foto) + '" alt="' + esc(m.nama) + '" loading="lazy">'
+  : '<svg viewBox="0 0 120 120" aria-hidden="true"><use href="#i-' + m.ikon + '"/></svg>';
+
 /* produk */
 function renderMenu(){
   if (!$("#grid")) return;
   $("#grid").innerHTML = MENU.map((m, i) =>
-    '<article class="item" data-kat="' + (m.ikon === "pouch" ? "pouch" : "biasa") + '" style="animation-delay:' + i * 60 + 'ms">' +
+    '<article class="item" style="animation-delay:' + i * 60 + 'ms">' +
       '<div class="item-art">' + (m.badge ? '<span class="badge">' + esc(m.badge) + "</span>" : "") +
-      (m.foto ? '<img src="' + esc(m.foto) + '" alt="' + esc(m.nama) + '" loading="lazy">' : '<svg viewBox="0 0 120 120" aria-hidden="true"><use href="#i-' + m.ikon + '"/></svg>') + "</div>" +
+      gambar(m) + "</div>" +
       '<div class="item-body"><h3>' + esc(m.nama) + "</h3><p>" + esc(m.desc) + "</p>" +
       '<div class="item-foot"><span class="price">' + rp(m.harga) + " <small>" + esc(m.unit) + '</small></span><span data-ctl="' + m.id + '"></span></div></div></article>'
   ).join("") +
-    '<article class="item item-alt"><div class="item-art"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#i-hadiah"/></svg></div>' +
+    '<article class="item item-alt"><div class="item-art"><img src="foto/tori-utama.jpg" alt="" loading="lazy"></div>' +
     '<div class="item-body"><h3>Pesanan banyak &amp; oleh-oleh</h3><p>Untuk arisan, syukuran, kantor atau buah tangan. Tanyakan jumlah dan jadwalnya lewat WhatsApp.</p>' +
     '<div class="item-foot"><a class="btn btn-ghost btn-sm wa-link" target="_blank" rel="noopener" href="' + waBase + "?text=" + encodeURIComponent("Halo " + DATA.nama + ", saya mau pesan kue tori dalam jumlah banyak.") + '">Tanya via WhatsApp</a></div></div></article>';
   renderMenuQty();
@@ -191,30 +192,6 @@ function renderMenuQty(){
   });
 }
 renderMenu();
-
-/* filter produk */
-isi(".filter", el => {
-  el.addEventListener("click", e => {
-    const b = e.target.closest("[data-f]"); if (!b) return;
-    $$("[data-f]", el).forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
-    $$("#grid .item[data-kat]").forEach((it, i) => {
-      const tampil = b.dataset.f === "semua" || it.dataset.kat === b.dataset.f;
-      it.hidden = !tampil;
-      if (tampil) { it.style.animation = "none"; it.offsetWidth; it.style.animation = ""; it.style.animationDelay = i * 50 + "ms"; }
-    });
-  });
-});
-
-/* tabel harga (halaman produk) */
-isi("#priceTable", el => {
-  const ukuran = b => b >= 1 ? b + " kg" : Math.round(b * 1000) + " g";
-  const grup = [["Kemasan biasa", MENU.filter(m => m.ikon !== "pouch")], ["Kemasan pouch", MENU.filter(m => m.ikon === "pouch")]];
-  el.innerHTML = grup.map(([judul, isiGrup]) =>
-    '<tr class="pt-grup"><td colspan="3">' + judul + "</td></tr>" +
-    isiGrup.map(m => '<tr><td><span class="pt-nama"><svg aria-hidden="true"><use href="#i-' + (m.ikon === "pouch" ? "pouch" : "tori") + '"/></svg>' +
-      (m.ikon === "pouch" ? "Kue Tori pouch" : "Kue Tori") + '</span></td><td><span class="pt-isi">' + ukuran(m.berat) + "</span></td><td>" + rp(m.harga) + "</td></tr>").join("")
-  ).join("");
-});
 
 /* hitung pesanan */
 (() => {
@@ -231,8 +208,9 @@ isi("#priceTable", el => {
     const {m, q} = state(), kg = m.berat * q;
     $("#bPrice").textContent = rp(m.harga * q);
     $("#bWeight").textContent = q + " × " + m.label + (kg ? " = " + kg.toLocaleString("id-ID") + " kg" : "");
-    $("#bArt").innerHTML = '<use href="#i-' + m.ikon + '"/>';
-    const art = $("#bArt"); art.classList.remove("pulse"); void art.offsetWidth; art.classList.add("pulse");
+    const art = $("#bArt");
+    if (art.dataset.id === m.id) return;
+    art.dataset.id = m.id; art.innerHTML = gambar(m); art.classList.remove("pulse"); void art.offsetWidth; art.classList.add("pulse");
   }
   $("#bMin").addEventListener("click", () => { jml.value = Math.max(1, (parseInt(jml.value, 10) || 1) - 1); draw(); });
   $("#bPlus").addEventListener("click", () => { jml.value = Math.min(200, (parseInt(jml.value, 10) || 0) + 1); draw(); });
@@ -271,9 +249,12 @@ isi("#priceTable", el => {
     $("#rvStars").textContent = bintang(Math.round(avg));
     $("#rvCount").textContent = total + " ulasan";
   } else {
-    $("#rvStars").textContent = "☆☆☆☆☆";
+    // belum ada ulasan: tampilkan foto kue, bukan skor kosong
+    $("#rvSum").className = "rv-foto";
+    $("#rvSum").innerHTML = '<img src="foto/tori-500g.jpg" width="800" height="600" alt="Kue tori bertabur wijen">';
+    
   }
-  $("#rvBars").innerHTML = [5, 4, 3, 2, 1].map(k => {
+  if (total) $("#rvBars").innerHTML = [5, 4, 3, 2, 1].map(k => {
     const c = ULASAN.filter(u => u.n === k).length, pct = total ? c / total * 100 : 0;
     return '<div class="rv-bar"><span>' + k + '★</span><i><b style="width:' + pct + '%"></b></i><span>' + c + "</span></div>";
   }).join("");
@@ -315,16 +296,6 @@ isi("#priceTable", el => {
   addEventListener("scroll", ukur, {passive:true}); addEventListener("resize", ukur); ukur();
 
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  $$(".hero, .page-first").forEach(sec => {
-    const d = document.createElement("div"); d.className = "debu"; d.setAttribute("aria-hidden", "true");
-    for (let i = 0; i < 16; i++) {
-      const p = document.createElement("i");
-      p.style.cssText = `left:${Math.random()*100}%;--s:${2+Math.random()*3}px;--t:${8+Math.random()*8}s;--d:${-Math.random()*14}s;--x:${(Math.random()-.5)*120}px`;
-      d.appendChild(p);
-    }
-    sec.prepend(d);
-  });
-
   addEventListener("pointermove", e => {
     const c = e.target.closest?.(".feat,.info,.tip,.ex-card,.loc-card,.item");
     if (!c) return;

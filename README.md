@@ -6,8 +6,8 @@ Website satu halaman bertema cokelat-emas, tanpa framework. Cukup unggah file ke
 Setiap menu punya halaman sendiri dan selalu terbuka dari paling atas.
 | File | Isi |
 |---|---|
-| `index.html` | Beranda: status buka/tutup (WITA), ilustrasi kue tori beranimasi, kartu menuju halaman lain |
-| `produk.html` | Semua produk dengan tombol +, plus tabel daftar harga |
+| `index.html` | Beranda: status buka/tutup (WITA), foto kue tori, pilihan produk, keunggulan rasa dan cara pesan |
+| `produk.html` | Semua produk dengan tombol + dan hitung pesanan |
 | `pesan.html` | Pengalihan lama ke `produk.html#hitung` (hitung pesanan kini ada di halaman Produk) |
 | `tentang.html` | Tentang kue tori dan tips menyimpan |
 | `lokasi.html` | Kontak (toko online): jam layanan, WhatsApp, email |
@@ -22,11 +22,11 @@ Kotak pesanan (tombol kanan bawah) ada di semua halaman dan isinya tetap terbawa
 | Email | septyadimadao07@gmail.com | `DATA.email` |
 | Instagram | @lisaolshopkendari | `DATA.instagram` |
 | Jam buka | Setiap hari 08.00–20.00 WITA | `DATA.jam` |
-| Produk & harga | Kue Tori 500 g Rp45.000, 1 kg Rp85.000; pouch 1 kg Rp85.000, 500 g Rp47.000, 250 g Rp25.000 | `MENU` |
+| Produk & harga | Kue Tori 500 g Rp45.000, 1 kg Rp85.000 (kemasan mika) | `MENU` |
 | Ulasan | kosong (bagian ulasan tersembunyi) | `ULASAN` |
 
 ## Memasang foto produk
-1. Buat folder `foto/` di repo, unggah foto (misalnya `tori-500g.jpg`, `tori-1kg.jpg`). Ukuran ideal 1200×900 px.
+1. Unggah foto ke folder `foto/` (misalnya `tori-500g.jpg`, `tori-1kg.jpg`). Ukuran ideal 1200×900 px.
 2. Di `app.js`, isi `foto:"foto/tori-500g.jpg"` pada produk yang sesuai. Ilustrasi otomatis diganti foto.
 
 ## Cara memasang di GitHub Pages
