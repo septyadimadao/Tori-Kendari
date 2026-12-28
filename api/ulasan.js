@@ -11,7 +11,7 @@ const MAKS_PER_HARI = 100;   // dari semua pengunjung
 const HARI = 86400000;
 
 // ulasan yang disembunyikan pemilik toko: isi dengan id-nya
-const SEMBUNYI = [];
+const SEMBUNYI = ["acfdc01f", "1408e9d6"]; // dua ulasan uji coba
 
 const json = (data, status = 200, cache = "no-store") =>
   Response.json(data, { status, headers: { "Cache-Control": cache } });
