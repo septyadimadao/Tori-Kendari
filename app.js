@@ -440,16 +440,54 @@ async function ambilUlasan(){
   const g = $("[data-urut]"); if (!g || tenang || !("IntersectionObserver" in window)) return;
   const n = Number(g.dataset.n), b = $("#putarLagi"), src = i => g.dataset.urut + String(i).padStart(2, "0") + ".webp";
   const c = document.createElement("canvas"); c.width = c.height = 560; c.setAttribute("aria-hidden", "true"); const x = c.getContext("2d");
-  let bingkai = null, raf = 0;
+  const PUTAR = n * 125, DIAM = 2500; // satu putaran, lalu diam 2,5 detik sebelum mengulang sendiri
+  let bingkai = null, raf = 0, t0 = 0, lewat = 0, k = -1, tampak = false, henti = false;
   const muat = () => bingkai || (bingkai = Promise.all(Array.from({length:n}, (_, i) => { const m = new Image(); m.src = src(i); return m.decode().then(() => m); })));
   const lukis = m => { x.clearRect(0, 0, 560, 560); x.drawImage(m, 0, 0, 560, 560); };
-  const main = async () => {
-    try { const f = await muat(); if (!c.isConnected) { lukis(f[0]); g.after(c); g.classList.add("ganti"); }
-      cancelAnimationFrame(raf); b.hidden = true; let t0 = 0, k = -1;
-      const maju = t => { t0 = t0 || t; const i = Math.min(n - 1, Math.floor((t - t0) / 125)); if (i !== k) lukis(f[k = i]); if (i < n - 1) raf = requestAnimationFrame(maju); else b.hidden = false; };
-      raf = requestAnimationFrame(maju);
-    } catch { /* gambar diam tetap tampil */ }
+  const atur = async () => {
+    cancelAnimationFrame(raf); if (!tampak || henti) return;
+    let f; try { f = await muat(); } catch { return; } // gambar diam tetap tampil
+    if (!tampak || henti) return;
+    if (!c.isConnected) { lukis(f[0]); g.after(c); g.classList.add("ganti"); b.hidden = false; }
+    cancelAnimationFrame(raf); t0 = 0;
+    const maju = t => { if (t0) lewat = (lewat + Math.min(t - t0, 250)) % (PUTAR + DIAM); t0 = t; const i = Math.min(n - 1, Math.floor(lewat / 125)); if (i !== k) { lukis(f[k = i]); c.dataset.i = i; } raf = requestAnimationFrame(maju); };
+    raf = requestAnimationFrame(maju);
   };
-  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); main(); } }, {threshold:.45}).observe(g);
-  b.addEventListener("click", main);
+  new IntersectionObserver(e => { tampak = e[e.length - 1].isIntersecting; atur(); }, {threshold:.25}).observe(g.parentElement);
+  b.addEventListener("click", () => { henti = !henti; b.textContent = henti ? "Putar" : "Jeda"; atur(); });
+})();
+
+/* penghitung kunjungan tanpa identitas, dibaca pemilik di panel admin. Dikirim sekali saat pengunjung pergi. */
+(() => {
+  const K = "tori_kunjungan", hal = {"":"beranda", index:"beranda", produk:"produk", tentang:"tentang", ulasan:"ulasan", lokasi:"kontak"}[location.pathname.split("/").pop().replace(/\.html$/, "")];
+  const u = new URL(location.href), dari = (u.searchParams.get("dari") || u.searchParams.get("utm_source") || "").toLowerCase();
+  if (u.searchParams.has("dari")) { u.searchParams.delete("dari"); history.replaceState(history.state, "", u); }
+  if (!hal || navigator.webdriver || !navigator.sendBeacon || store.get("tori_pemilik")) return;
+  const cari = s => (s.match(/instagram|whatsapp|facebook|tiktok|google|poster/) || [])[0], ua = navigator.userAgent;
+  const asal = () => {
+    if (dari) return {ig:"instagram", wa:"whatsapp", fb:"facebook"}[dari] || cari(dari) || "lain";
+    if (/instagram/i.test(ua)) return "instagram"; if (/FBAN|FBAV/.test(ua)) return "facebook"; if (/tiktok|musical_ly|bytedance/i.test(ua)) return "tiktok";
+    let h = ""; try { h = new URL(document.referrer).host; } catch(e){}
+    return !h || h === location.host ? "langsung" : cari(h) || "lain";
+  };
+  const kini = Date.now(), reload = (performance.getEntriesByType("navigation")[0] || {}).type === "reload";
+  let v = store.get(K), mulai = document.hidden ? 0 : kini, pindah = false;
+  if (!v || !(kini - v.t < 1800000)) v = {id:Math.random().toString(36).slice(2, 10).padEnd(8, "0"), ke:(v && v.ke || 0) + 1, asal:asal(), hal:[], dtk:0, wa:0, n:0};
+  if (!reload || !v.hal.length && !v.n) v.hal.push(hal);
+  const simpan = () => { if (mulai) { v.dtk += (Date.now() - mulai) / 1000; mulai = document.hidden ? 0 : Date.now(); } v.t = Date.now(); store.set(K, v); };
+  simpan();
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a[href]"); if (!a) return;
+    if (a.host === "wa.me") { if (!v.wa) v.wa = 1; }
+    else if (a.origin === location.origin && !a.target && a.pathname !== location.pathname && !e.ctrlKey && !e.metaKey && !e.shiftKey) pindah = true;
+  }, true);
+  const pergi = () => {
+    simpan(); mulai = 0;
+    if (pindah || v.n >= 3 || !(v.hal.length || v.wa === 1) || (!v.n && v.dtk < 1 && !v.wa)) return;
+    const alat = /iPad|Tablet/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua)) ? "tablet" : /Mobi|Android|iPhone/i.test(ua) ? "hp" : "komputer";
+    if (navigator.sendBeacon("/api/kunjungan", JSON.stringify({id:v.id, asal:v.asal, alat, hal:v.hal.slice(0, 20), ke:v.ke, wa:v.wa ? 1 : 0, dtk:Math.round(v.dtk), ...(v.n ? {lanjut:1} : {})}))) { v.n++; v.hal = []; v.dtk = 0; if (v.wa) v.wa = 2; simpan(); }
+  };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pergi(); else { mulai = Date.now(); pindah = false; } });
+  addEventListener("pagehide", pergi);
+  addEventListener("pageshow", e => { if (e.persisted) { v = store.get(K) || v; v.hal.push(hal); mulai = Date.now(); pindah = false; } });
 })();

@@ -24,6 +24,7 @@ Kotak pesanan (tombol kanan bawah) ada di semua halaman dan isinya tetap terbawa
 | Ongkir | Ditanggung pembeli, gratis minimal 5 kg | `GRATIS_ONGKIR` di `app.js` |
 | Produk & harga | Kue Tori 500 g Rp50.000, 1 kg Rp95.000 (kemasan mika) | `MENU` |
 | Ulasan | ditulis pengunjung di `ulasan.html`, disimpan lewat `api/ulasan.js` di Vercel Blob | `SEMBUNYI` di `api/ulasan.js` untuk menyembunyikan |
+| Statistik pengunjung | dikirim `app.js`, disimpan `api/kunjungan.js` tanpa identitas, tampil di menu Statistik `catat.html` | `MAKS_BULAN`, `MAKS_HARI` di `api/kunjungan.js`; jangan dinaikkan sembarangan karena jatah simpan Vercel dipakai bersama catatan pesanan |
 
 ## Memasang foto produk
 1. Unggah foto ke folder `foto/` (misalnya `tori-500g.jpg`, `tori-1kg.jpg`). Ukuran ideal 1200×900 px.

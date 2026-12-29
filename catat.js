@@ -20,17 +20,17 @@ const waNomor = s => { s = s.replace(/\D/g, ""); return s.startsWith("0") ? "62"
 const LANJUT = { baru: ["dibuat", "Sudah dipesan ke pemasok"], dibuat: ["diantar", "Siap diantar"], diantar: ["selesai", "Selesai"] };
 const NAMA = { baru: "Baru", dibuat: "Dipesan ke pemasok", diantar: "Diantar / siap diambil", selesai: "Selesai", batal: "Batal" };
 
-async function minta(data) {
+async function minta(data, tanya = "") {
   let r;
-  try { r = await fetch(API, data ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) } : {}); }
+  try { r = await fetch(API + tanya, data ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) } : {}); }
   catch { throw new Error("Tidak ada sambungan internet. Coba lagi."); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error(j.error || "Ada gangguan. Coba lagi."); e.kode = r.status; throw e; }
   return j;
 }
-function layar(masuk) { $("#pintu").hidden = masuk; $("#papan").hidden = $("#sisi").hidden = $("#bawah").hidden = !masuk; document.body.classList.toggle("masukAdmin", masuk); $("#tambah").hidden = !masuk || !$("#vUang").hidden; if (!masuk && $("#lembar").open) $("#lembar").close(); }
+function layar(masuk) { $("#pintu").hidden = masuk; $("#papan").hidden = $("#sisi").hidden = $("#bawah").hidden = !masuk; document.body.classList.toggle("masukAdmin", masuk); $("#tambah").hidden = !masuk || $("#vPesanan").hidden; if (!masuk && $("#lembar").open) $("#lembar").close(); }
 async function muat() {
-  try { const j = await minta(); daftar = j.daftar; HARGA = j.harga; MODAL = j.modal; keluar = j.pengeluaran || []; layar(true); $("#salahPapan").textContent = ""; gambar(); }
+  try { const j = await minta(); daftar = j.daftar; HARGA = j.harga; MODAL = j.modal; keluar = j.pengeluaran || []; layar(true); $("#salahPapan").textContent = ""; gambar(); localStorage.setItem("tori_pemilik", "1"); if (!$("#vStat").hidden) bukaStat(); }
   catch (e) {
     if (e.kode === 401 || e.kode === 503) { layar(false); $("#salahMasuk").textContent = e.kode === 503 ? e.message : ""; }
     else { layar(true); $("#salahPapan").textContent = e.message; }
@@ -42,7 +42,7 @@ $("#fMasuk").addEventListener("submit", async e => {
   catch (x) { $("#salahMasuk").textContent = x.message; }
   b.disabled = false;
 });
-for (const t of ["#keluar", "#keluar2"]) $(t).addEventListener("click", async () => { try { await minta({ aksi: "keluar" }); daftar = []; keluar = []; $("#daftar").innerHTML = $("#lap").innerHTML = $("#hasil").innerHTML = $("#tiga").innerHTML = $("#daftarKeluar").innerHTML = $("#grafik").innerHTML = ""; layar(false); } catch (e) { $("#salahPapan").textContent = e.message; } });
+for (const t of ["#keluar", "#keluar2"]) $(t).addEventListener("click", async () => { try { await minta({ aksi: "keluar" }); daftar = []; keluar = []; $("#daftar").innerHTML = $("#lap").innerHTML = $("#hasil").innerHTML = $("#tiga").innerHTML = $("#daftarKeluar").innerHTML = $("#grafik").innerHTML = ""; kosongkanStat(); layar(false); } catch (e) { $("#salahPapan").textContent = e.message; } });
 
 /* papan */
 const TAB = { belum: o => o.status !== "batal" && !o.lunas, lunas: o => o.status !== "batal" && o.lunas };
@@ -138,28 +138,32 @@ function gambarUang() {
 }
 const tekan = (n, v) => document.querySelectorAll("[data-" + n + "]").forEach(x => x.setAttribute("aria-pressed", x.dataset[n] === v));
 const pilihPer = v => { per = v; tekan("per", v); gambarUang(); };
-document.querySelectorAll("[data-lihat]").forEach(b => b.addEventListener("click", () => { const u = b.dataset.lihat === "uang"; tekan("lihat", b.dataset.lihat); $("#vUang").hidden = !u; $("#vPesanan").hidden = $("#tambah").hidden = u; if (u) gambarUang(); scrollTo({ top: 0 }); }));
+document.querySelectorAll("[data-lihat]").forEach(b => b.addEventListener("click", () => { const k = b.dataset.lihat; tekan("lihat", k); $("#vUang").hidden = k !== "uang"; $("#vStat").hidden = k !== "stat"; $("#vPesanan").hidden = $("#tambah").hidden = k !== "pesanan"; if (k === "uang") gambarUang(); if (k === "stat") bukaStat(); scrollTo({ top: 0 }); }));
 document.querySelectorAll("[data-per]").forEach(b => b.addEventListener("click", () => { titik = hariKe(0); pilihPer(b.dataset.per); }));
 const geser = n => { const [y, m] = titik.split("-").map(Number); titik = per === "hari" ? new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 10) : y + n + "-01-01"; gambarUang(); };
 $("#mundur").addEventListener("click", () => geser(-1)); $("#lanjut").addEventListener("click", () => geser(1));
 $("#lap").addEventListener("click", e => { const b = e.target.closest("[data-masa]"); if (!b) return; titik = (b.dataset.masa + "-01-01").slice(0, 10); pilihPer(per === "tahun" ? "bulan" : "hari"); });
-/* grafik batang pemasukan dan untung */
-function gambarGrafik() {
-  const w = $("#grafik"), W = Math.max(260, w.clientWidth || 560), H = 250, kiri = 46, bawah = 24, atas = 10, l = lingkup(), th = Number(hariKe(0).slice(0, 4));
-  const pertama = Math.min(th, ...barisUang().map(([m]) => Number(m.slice(0, 4))));
-  const M = per === "hari" ? Array.from({ length: new Date(Number(l.slice(0, 4)), Number(l.slice(5)), 0).getDate() }, (_, i) => l + "-" + String(i + 1).padStart(2, "0")) : per === "bulan" ? Array.from({ length: 12 }, (_, i) => l + "-" + String(i + 1).padStart(2, "0")) : Array.from({ length: th - pertama + 1 }, (_, i) => String(pertama + i));
-  const D = M.map(m => [m, hitung(m)]), nilai = D.flatMap(([, x]) => [x.masuk, x.kurang ? 0 : x.untung]), mks = Math.max(0, ...nilai), min = Math.min(0, ...nilai);
-  $("#judulGrafik").textContent = "Pemasukan dan untung per " + per;
-  if (!mks && !min) { w.innerHTML = '<p class="kosong">Belum ada uang masuk di masa ini.</p>'; return; }
-  const kasar = (mks - min) / 4, p10 = 10 ** Math.floor(Math.log10(kasar)), langkah = [1, 2, 2.5, 5, 10].map(x => x * p10).find(x => x >= kasar), T = Math.ceil(mks / langkah) * langkah, B = Math.floor(min / langkah) * langkah;
-  const y = v => atas + (T - v) / (T - B) * (H - atas - bawah), slot = (W - kiri - 4) / D.length, tebal = Math.max(2, Math.min(20, (slot - 4) / 2 - 1)), ringkas = v => v === 0 ? "0" : Math.abs(v) >= 1e6 ? (v / 1e6).toLocaleString("id-ID") + " jt" : (v / 1e3).toLocaleString("id-ID") + " rb";
-  let s = ""; for (let v = B; v <= T + 1; v += langkah) s += `<line x1="${kiri}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="${Math.abs(v) < 1 ? "nol" : "grs"}"/><text x="${kiri - 8}" y="${y(v) + 4}" text-anchor="end">${ringkas(Math.round(v))}</text>`;
+/* grafik batang. D: [kunci, data]; seri: [{k: warna, nama, v: nilai, teks}] */
+function grafikBatang(w, D, seri, { label, nama, aria, kosong, rapat = 34, satuan = rpRingkas, bulat = false }) {
+  const W = Math.max(240, w.clientWidth || 560), H = 250, kiri = bulat ? 34 : 46, bawah = 24, atas = 10, nilai = D.flatMap(([, x]) => seri.map(s => s.v(x))), mks = Math.max(0, ...nilai), min = Math.min(0, ...nilai);
+  if (!mks && !min) { w.innerHTML = '<p class="kosong">' + kosong + "</p>"; return; }
+  const kasar = (mks - min) / 4, p10 = 10 ** Math.floor(Math.log10(kasar)), lg = [1, 2, 2.5, 5, 10].map(x => x * p10).find(x => x >= kasar), langkah = bulat ? Math.max(1, Math.ceil(lg)) : lg, T = Math.ceil(mks / langkah) * langkah, B = Math.floor(min / langkah) * langkah;
+  const n = seri.length, y = v => atas + (T - v) / (T - B) * (H - atas - bawah), slot = (W - kiri - 4) / D.length, tebal = Math.max(2, Math.min(n > 1 ? 20 : 26, (slot - 4) / n - (n > 1 ? 1 : 0)));
+  let s = ""; for (let v = B; v <= T + langkah / 1e3; v += langkah) s += `<line x1="${kiri}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="${Math.abs(v) < langkah / 1e3 ? "nol" : "grs"}"/><text x="${kiri - 8}" y="${y(v) + 4}" text-anchor="end">${satuan(Math.round(v))}</text>`;
   const batang = (x, v, k) => { if (!v) return ""; const a = y(0), b = y(v), t = Math.abs(a - b), r = Math.min(4, tebal / 2, t), d = v > 0 ? 1 : -1; return `<path class="${k}" d="M${x} ${a}V${b + d * r}Q${x} ${b} ${x + r} ${b}H${x + tebal - r}Q${x + tebal} ${b} ${x + tebal} ${b + d * r}V${a}Z"/>`; };
-  const jarang = Math.ceil(D.length / Math.floor((W - kiri) / (per === "hari" ? 26 : 34)));
-  D.forEach(([m, x], i) => { const c = kiri + slot * (i + .5); s += batang(c - tebal - 1, x.masuk, "s1") + (x.kurang ? "" : batang(c + 1, x.untung, "s2")) + (i % jarang ? "" : `<text x="${c}" y="${H - 5}" text-anchor="middle">${per === "hari" ? i + 1 : per === "bulan" ? tglTeks(m + "-01", { month: "short" }) : m}</text>`) + `<rect class="sasar" data-i="${i}" x="${kiri + slot * i}" y="0" width="${slot}" height="${H - bawah}"/>`; });
-  w.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Grafik pemasukan dan untung. Angkanya ada di tabel di bawah.">${s}</svg><div class="tip" hidden></div>`;
-  const tip = w.querySelector(".tip"), tunjuk = e => { const r = e.target.closest(".sasar"); if (!r) { tip.hidden = true; return; } const [m, x] = D[r.dataset.i]; tip.innerHTML = "<b>" + namaMasa(m) + '</b><span><i class="s1"></i>Pemasukan <strong>' + rp(x.masuk) + '</strong></span><span><i class="s2"></i>Untung <strong>' + untungTeks(x) + "</strong></span>"; tip.hidden = false; const c = kiri + slot * (Number(r.dataset.i) + .5); tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, c - tip.offsetWidth / 2)) + "px"; };
+  const jarang = Math.ceil(D.length / Math.floor((W - kiri) / rapat));
+  D.forEach(([m, x], i) => { const c = kiri + slot * (i + .5), awal = c - (tebal * n + 2 * (n - 1)) / 2; s += seri.map((q, j) => batang(awal + j * (tebal + 2), q.v(x), q.k)).join("") + (i % jarang ? "" : `<text x="${c}" y="${H - 5}" text-anchor="middle">${label(m, i)}</text>`) + `<rect class="sasar" data-i="${i}" x="${kiri + slot * i}" y="0" width="${slot}" height="${H - bawah}"/>`; });
+  w.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${aria}">${s}</svg><div class="tip" hidden></div>`;
+  const tip = w.querySelector(".tip"), tunjuk = e => { const r = e.target.closest(".sasar"); if (!r) { tip.hidden = true; return; } const [m, x] = D[r.dataset.i]; tip.innerHTML = "<b>" + nama(m) + "</b>" + seri.map(q => `<span><i class="${q.k}"></i>${q.nama} <strong>${q.teks(x)}</strong></span>`).join(""); tip.hidden = false; const c = kiri + slot * (Number(r.dataset.i) + .5); tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, c - tip.offsetWidth / 2)) + "px"; };
   const g = w.firstElementChild; g.addEventListener("pointermove", tunjuk); g.addEventListener("pointerdown", tunjuk); g.addEventListener("pointerleave", () => tip.hidden = true);
+}
+const rpRingkas = v => v === 0 ? "0" : Math.abs(v) >= 1e6 ? (v / 1e6).toLocaleString("id-ID") + " jt" : (v / 1e3).toLocaleString("id-ID") + " rb";
+const SERI_MASUK = { k: "s1", nama: "Pemasukan", v: x => x.masuk, teks: x => rp(x.masuk) }, SERI_UNTUNG = { k: "s2", nama: "Untung", v: x => x.kurang ? 0 : x.untung, teks: x => untungTeks(x) };
+function gambarGrafik() {
+  const l = lingkup(), th = Number(hariKe(0).slice(0, 4)), pertama = Math.min(th, ...barisUang().map(([m]) => Number(m.slice(0, 4))));
+  const M = per === "hari" ? Array.from({ length: new Date(Number(l.slice(0, 4)), Number(l.slice(5)), 0).getDate() }, (_, i) => l + "-" + String(i + 1).padStart(2, "0")) : per === "bulan" ? Array.from({ length: 12 }, (_, i) => l + "-" + String(i + 1).padStart(2, "0")) : Array.from({ length: th - pertama + 1 }, (_, i) => String(pertama + i));
+  $("#judulGrafik").textContent = "Pemasukan dan untung per " + per;
+  grafikBatang($("#grafik"), M.map(m => [m, hitung(m)]), [SERI_MASUK, SERI_UNTUNG], { nama: namaMasa, rapat: per === "hari" ? 26 : 34, label: (m, i) => per === "hari" ? i + 1 : per === "bulan" ? tglTeks(m + "-01", { month: "short" }) : m, aria: "Grafik pemasukan dan untung. Angkanya ada di tabel di bawah.", kosong: "Belum ada uang masuk di masa ini." });
 }
 let lebarLama = 0; new ResizeObserver(() => { const n = $("#grafik").clientWidth; if (n && Math.abs(n - lebarLama) > 1 && !$("#vUang").hidden) { lebarLama = n; gambarGrafik(); } }).observe($("#wGrafik"));
 

@@ -334,10 +334,11 @@ legend{padding:0;margin-bottom:10px;font-weight:700}
 .copyrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:8px}
 .copyrow button{border:1.5px solid rgba(255,190,46,.6);background:none;color:#FFD98A}
 .copyrow code{font:700 1.1rem var(--huruf);overflow-wrap:anywhere}
-.map-art{display:grid;place-items:center;min-height:340px;border-radius:26px;overflow:hidden;background:linear-gradient(rgba(31,8,5,.62),rgba(31,8,5,.62)),url(foto/tugu-mtq.webp) 78% 100%/auto 100% no-repeat,linear-gradient(#4F130A,#E98A2C)}
+.map-art{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;min-height:340px;border-radius:26px;overflow:hidden;background:radial-gradient(60% 55% at 74% 48%,rgba(255,176,60,.5),transparent),linear-gradient(150deg,#3A0D07,#7A2210 60%,#B4531C)}
+.logo-besar{width:min(100% - 24px,330px);height:auto;justify-self:center;margin-right:12px;filter:drop-shadow(0 18px 30px rgba(20,4,0,.5))}
 .pin{display:grid;justify-items:center;gap:14px;padding:20px 20px 90px;text-align:center}
 .pin>.lc{width:48px;height:48px;color:#FFD98A}
-.pin b{font-size:1.25rem;color:#fff}
+.pin b{font-size:1.25rem;color:#fff;text-wrap:balance}
 @media (max-width:900px){.loc-grid{grid-template-columns:1fr}}
 
 /* penutup dan kaki halaman */
@@ -406,7 +407,7 @@ body.cart-open .drawer{transform:none;visibility:visible}
 .pr-gbr :is(img,canvas){display:block;width:100%;height:100%;filter:drop-shadow(0 24px 16px rgba(60,20,8,.26))}.pr-gbr .ganti{display:none}
 .btn-garis2{position:absolute;right:18px;top:18px;background:#fff;color:#2B110A;border:1.5px solid rgba(94,26,13,.25)}
 .kt{display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px;align-items:center;padding-block:14px;border-bottom:1px solid var(--line)}.kt:last-child{border:0}.kt .k3{width:92px;height:92px}.kt .copyrow{margin:0}.kt .hours td{border:0;padding-bottom:0}
-.pin .k3{width:230px;height:230px}.chat-foto{justify-items:start}.chat-foto .pin{width:62%;padding-bottom:20px}
+.pin .k3{width:230px;height:230px}.chat-foto .pin{padding:20px 6px 20px 20px}.chat-foto .pin .k3{width:min(100%,210px);height:auto}
 .rv-foto .b3{border-radius:0;width:min(100%,400px);height:auto;margin:0 auto;filter:drop-shadow(0 34px 26px rgba(10,2,0,.5))}.rv-empty .k3{margin-top:-14px}
 .steps.empat{grid-template-columns:repeat(4,1fr);gap:36px}.empat .step{padding-inline:16px}.empat .s-ikon{width:140px;height:140px}.empat .step:not(:last-child)::after{right:-78px;width:120px;height:60px;top:-30px}.empat .step:nth-child(2)::after{top:auto;bottom:-30px}
 .tengah-ctas{justify-content:center;margin-top:34px}
@@ -418,7 +419,7 @@ body.cart-open .drawer{transform:none;visibility:visible}
 @media (prefers-reduced-motion:no-preference){.melayang3{animation:melayang3 4.5s ease-in-out infinite alternate}@keyframes melayang3{from{transform:translateY(6px) rotate(-3deg)}to{transform:translateY(-8px) rotate(3deg)}}}
 @media (max-width:1080px){.steps.empat{grid-template-columns:1fr 1fr;gap:20px 36px}.empat .step::after{display:none}}
 @media (max-width:900px){.praktek{grid-template-columns:minmax(0,1fr)}.pr-gbr{width:min(100%,460px);margin-inline:auto}}
-@media (max-width:620px){.pin .k3{width:150px;height:150px}.chat-foto .pin{width:66%;padding-inline:14px}.rv-foto .b3{width:240px}.steps.empat{grid-template-columns:1fr;gap:16px}.k3{width:104px;height:104px}.info{column-gap:14px;padding:18px}.info .k3{width:112px;height:112px}.praktek .tip{padding:12px 18px 16px 12px;gap:14px}.kt{grid-template-columns:68px minmax(0,1fr);gap:14px}.kt .hours :is(tr,td){display:block;text-align:left;padding:0}.kt code.small{font-size:.95rem}.kt .k3{width:68px;height:68px}.loc-card{padding:18px}.feats{grid-template-columns:1fr 1fr;gap:12px}.feat{padding:18px 16px 22px}.rate-stars img{width:46px;height:46px}}
+@media (max-width:620px){.pin .k3{width:150px;height:150px}.chat-foto .pin b{font-size:1.1rem}.rv-foto .b3{width:240px}.steps.empat{grid-template-columns:1fr;gap:16px}.k3{width:104px;height:104px}.info{column-gap:14px;padding:18px}.info .k3{width:112px;height:112px}.praktek .tip{padding:12px 18px 16px 12px;gap:14px}.kt{grid-template-columns:68px minmax(0,1fr);gap:14px}.kt .hours :is(tr,td){display:block;text-align:left;padding:0}.kt code.small{font-size:.95rem}.kt .k3{width:68px;height:68px}.loc-card{padding:18px}.feats{grid-template-columns:1fr 1fr;gap:12px}.feat{padding:18px 16px 22px}.rate-stars img{width:46px;height:46px}}
 @media (max-width:360px){.feats{grid-template-columns:1fr}.rate-stars img{width:40px;height:40px}}
 
 /* transisi morph antar halaman dan di panel rasa */

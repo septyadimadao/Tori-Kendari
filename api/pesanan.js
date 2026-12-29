@@ -1,11 +1,12 @@
 // Catatan pesanan, hanya untuk pemilik toko. Disimpan di satu berkas JSON privat pada Vercel Blob.
 // Kata sandi dipasang di Vercel: Settings > Environment Variables > SANDI_ADMIN (minimal 10 karakter).
-// GET  /api/pesanan : semua pesanan (harus sudah masuk)
+// GET  /api/pesanan : semua pesanan (harus sudah masuk); ?data=kunjungan : statistik pengunjung
 // POST /api/pesanan : {aksi:"masuk", sandi} | {aksi:"keluar"} | {aksi:"simpan", pesanan} | {aksi:"hapus", id} | {aksi:"modal", modal}
 //                     {aksi:"catatKeluar", pengeluaran} | {aksi:"hapusKeluar", id}
 // Harga modal tidak ditulis di sini karena kode ini bisa dilihat umum; diisi pemilik lewat halaman catatan.
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { get, put } from "@vercel/blob";
+import { BERKAS_KUNJUNGAN } from "./kunjungan.js";
 
 const BERKAS = "pesanan.json", BERKAS_MODAL = "modal.json", BERKAS_KELUAR = "pengeluaran.json";
 const HARGA = { q500: 50000, q1kg: 95000 };
@@ -95,6 +96,12 @@ async function tulis(ubah, berkas = BERKAS) {
 export async function GET(request) {
   if (!sandi()) return tolak("Kata sandi belum dipasang di Vercel.", 503);
   if (!sudahMasuk(request)) return tolak("Masuk dulu.", 401);
+  if (new URL(request.url).searchParams.get("data") === "kunjungan") {
+    try {
+      const r = await get(BERKAS_KUNJUNGAN, { access: "private", useCache: false }), d = r ? JSON.parse(await new Response(r.stream).text()) : {};
+      return json({ hari: d.hari || {}, riwayat: d.riwayat || [], penuh: d.penuh || null });
+    } catch (e) { console.error("baca kunjungan gagal:", e); return tolak("Statistik pengunjung belum bisa dimuat.", 500); }
+  }
   try { const [{ daftar }, modal, keluar] = await Promise.all([baca(), bacaModal(), baca(BERKAS_KELUAR)]); return json({ daftar, harga: HARGA, modal, pengeluaran: keluar.daftar }); }
   catch (e) { console.error("baca pesanan gagal:", e); return tolak("Catatan belum bisa dimuat.", 500); }
 }

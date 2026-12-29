@@ -19,6 +19,7 @@
   <nav aria-label="Menu admin"><p>Admin</p>
     <button type="button" data-lihat="pesanan" aria-pressed="true"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>Pesanan<span class="lencana" id="jAktif"></span></button>
     <button type="button" data-lihat="uang" aria-pressed="false"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-7"/></svg>Keuangan</button>
+    <button type="button" data-lihat="stat" aria-pressed="false"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Statistik</button>
   </nav>
   <button id="keluar" class="keluarBtn" type="button"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Keluar</button>
 </aside>
@@ -65,7 +66,7 @@
     </div>
     <div class="ekspor" id="ekspor"><div><b>Laporan keuangan</b><small id="masaEkspor"></small></div><button type="button" class="utama" id="unduhPdf"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Unduh PDF</button><button type="button" class="kedua" id="unduhUang"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Unduh Excel</button><button type="button" class="kedua" id="cetak"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg>Cetak</button></div>
     <div class="duaKolom">
-      <figure class="panel" id="wGrafik"><figcaption><b id="judulGrafik">Pemasukan dan untung</b><span class="legenda"><i class="s1"></i>Pemasukan<i class="s2"></i>Untung</span></figcaption><div id="grafik"></div></figure>
+      <figure class="panel" id="wGrafik"><figcaption><b id="judulGrafik">Pemasukan dan untung</b><span class="legenda"><i class="s1"></i>Pemasukan<i class="s2"></i>Untung</span></figcaption><div class="grf" id="grafik"></div></figure>
       <div class="panel"><b>Rincian</b><dl class="hasil" id="hasil"></dl><p class="info" id="infoUang"></p></div>
     </div>
     <div class="panel"><table class="lap"><thead><tr><th scope="col" id="kolom">Tanggal</th><th scope="col">Pemasukan</th><th scope="col">Untung</th></tr></thead><tbody id="lap"></tbody></table></div>
@@ -75,9 +76,37 @@
     <ul class="keluar" id="daftarKeluar"></ul>
     </div>
   </section>
+  <section id="vStat" hidden>
+    <div class="alat">
+      <div class="tab" role="group" aria-label="Masa statistik"><button type="button" data-rentang="7" aria-pressed="false">7 hari</button><button type="button" data-rentang="30" aria-pressed="true">30 hari</button><button type="button" data-rentang="12" aria-pressed="false">12 bulan</button></div>
+      <p class="info" id="masaStat"></p>
+      <button type="button" class="kedua" id="unduhStat"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Unduh Excel</button>
+    </div>
+    <p class="salah" id="salahStat" role="alert"></p>
+    <h2 class="bagian">Pengunjung website</h2>
+    <div class="angka" id="kotakStat"></div>
+    <p class="info" id="infoStat"></p>
+    <figure class="panel"><figcaption><b id="judulKunjung">Kunjungan per hari</b></figcaption><div class="grf" id="gKunjung"></div></figure>
+    <div class="duaRata">
+      <div class="panel"><b>Asal pengunjung</b><ul class="palang" id="pAsal"></ul></div>
+      <div class="panel"><b>Kota pengunjung</b><ul class="palang" id="pKota"></ul></div>
+      <div class="panel"><b>Halaman yang dibuka</b><ul class="palang" id="pHal"></ul></div>
+      <div class="panel"><b>Perangkat</b><ul class="palang" id="pAlat"></ul></div>
+    </div>
+    <figure class="panel"><figcaption><b>Jam ramai (WITA)</b><span class="legenda" id="infoJam"></span></figcaption><div class="grf" id="gJam"></div></figure>
+    <h2 class="bagian">Keuangan</h2>
+    <div class="angka" id="kotakUang"></div>
+    <div class="duaRata">
+      <figure class="panel"><figcaption><b id="judulMasuk">Pemasukan</b></figcaption><div class="grf" id="gMasuk"></div></figure>
+      <figure class="panel"><figcaption><b id="judulUntung">Keuntungan bersih</b></figcaption><div class="grf" id="gUntung"></div></figure>
+    </div>
+    <h2 class="bagian">Riwayat pengunjung</h2>
+    <div class="panel"><ul class="riwayat" id="riwayat"></ul><button type="button" class="kedua" id="lebih" hidden>Tampilkan lebih banyak</button></div>
+    <div class="panel"><b>Tautan untuk dibagikan</b><p class="info">Pakai tautan yang sesuai supaya asal pengunjung terbaca dengan benar.</p><ul class="taut" id="taut"></ul></div>
+  </section>
 </main>
 
-<nav class="bawah" id="bawah" aria-label="Menu admin" hidden><button type="button" data-lihat="pesanan" aria-pressed="true"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>Pesanan</button><button type="button" data-lihat="uang" aria-pressed="false"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-7"/></svg>Keuangan</button><button type="button" id="keluar2"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Keluar</button></nav>
+<nav class="bawah" id="bawah" aria-label="Menu admin" hidden><button type="button" data-lihat="pesanan" aria-pressed="true"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>Pesanan</button><button type="button" data-lihat="uang" aria-pressed="false"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-7"/></svg>Keuangan</button><button type="button" data-lihat="stat" aria-pressed="false"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Statistik</button><button type="button" id="keluar2"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Keluar</button></nav>
 
 <button id="tambah" class="utama melayang" type="button" hidden>+ Catat pesanan</button>
 
@@ -139,5 +168,6 @@
 </dialog>
 <script src="laporan.js"></script>
 <script src="catat.js"></script>
+<script src="statistik.js"></script>
 </body>
 </html>
