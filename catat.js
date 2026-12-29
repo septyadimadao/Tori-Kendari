@@ -42,6 +42,7 @@ $("#fMasuk").addEventListener("submit", async e => {
 $("#keluar").addEventListener("click", async () => { try { await minta({ aksi: "keluar" }); daftar = []; $("#daftar").innerHTML = ""; layar(false); } catch (e) { $("#salahPapan").textContent = e.message; } });
 
 /* papan */
+const TAB = { belum: o => o.status !== "batal" && !o.lunas, lunas: o => o.status !== "batal" && o.lunas };
 const aktif = o => o.status !== "selesai" && o.status !== "batal";
 const cocok = o => { const q = $("#cari").value.trim().toLowerCase(); return !q || [o.nama, o.wa, o.alamat, o.catatan].join(" ").toLowerCase().includes(q.replace(/^0(?=8)/, "")); };
 function rincian(o) {
@@ -49,17 +50,19 @@ function rincian(o) {
     o.cara === "ambil" ? "Ambil sendiri" : o.ongkir ? "Ongkir: " + rp(o.ongkir) : kg(o) >= GRATIS_KG ? "Ongkir: gratis" : "Ongkir: belum termasuk", "*Total: " + rp(total(o)) + "*" + (o.lunas ? " (sudah dibayar)" : ""), "",
     "Diterima: " + tglTeks(o.tgl) + (o.jam ? " pukul " + o.jam.replace(":", ".") : ""), ...(o.cara === "antar" && o.alamat ? ["Alamat: " + o.alamat] : []), "", "Apakah sudah benar? Terima kasih 🙏"].join("\n");
 }
+const tagihan = o => ["Halo " + o.nama + ", terima kasih sudah memesan kue tori 🙏", "", "Pesanan: " + isi(o), "Diterima: " + tglTeks(o.tgl), "*Total: " + rp(total(o)) + "*", "", "Pembayarannya belum kami terima. Kalau sudah ditransfer, boleh kirim buktinya ke sini ya. Terima kasih 😊"].join("\n");
 function kartu(o) {
-  const n = LANJUT[o.status], w = waNomor(o.wa);
-  return '<article class="pes" data-id="' + o.id + '"><div class="baris"><b>' + esc(o.nama) + "</b><strong>" + rp(total(o)) + "</strong></div><p>" + isi(o) + "</p>" +
+  const n = LANJUT[o.status], w = waNomor(o.wa), tagih = !o.lunas && (o.status === "selesai" || (aktif(o) && o.tgl < hariKe(0)));
+  return '<article class="pes" data-id="' + o.id + '"><div class="baris"><b>' + esc(o.nama) + "</b><strong>" + rp(total(o)) + "</strong></div>" + (o.status === "batal" ? "" : '<span class="bayar ' + (o.lunas ? 'ya">Sudah dibayar' : 'blm">Belum dibayar') + "</span>") + "<p>" + isi(o) + "</p>" +
     '<p class="kecil">' + (o.jam ? "Pukul " + o.jam.replace(":", ".") + " · " : "") + (o.cara === "ambil" ? "Ambil sendiri" : "Diantar" + (o.alamat ? " ke " + esc(o.alamat) : "") + (o.ongkir ? ", ongkir " + rp(o.ongkir) : "")) + "</p>" +
     (untung(o) === null || o.status === "batal" ? "" : '<p class="kecil">Modal ' + rp(modal(o)) + (ongkirToko(o) ? " + ongkir " + rp(ongkirToko(o)) : "") + ' · <span class="' + (untung(o) < 0 ? 'blm">Rugi ' + rp(-untung(o)) : 'ya">Untung ' + rp(untung(o))) + "</span></p>") +
     (o.catatan ? '<p class="kecil">Catatan: ' + esc(o.catatan) + "</p>" : "") +
-    '<p class="cap">' + NAMA[o.status] + (o.status === "batal" ? "" : ' · <span class="' + (o.lunas ? 'ya">Sudah dibayar' : 'blm">Belum dibayar') + "</span>") + "</p>" +
-    '<div class="tombol">' + (n ? '<button type="button" class="kedua maju" data-aksi="maju">' + (n[0] === "diantar" && o.cara === "ambil" ? "Siap diambil" : n[1]) + "</button>" : "") +
-    (o.lunas || o.status === "batal" ? "" : '<button type="button" class="kedua" data-aksi="lunas">Tandai dibayar</button>') +
+    '<p class="cap">' + NAMA[o.status] + "</p>" +
+    '<div class="tombol">' + (n ? '<button type="button" class="kedua' + (tab === "belum" ? "" : " maju") + '" data-aksi="maju">' + (n[0] === "diantar" && o.cara === "ambil" ? "Siap diambil" : n[1]) + "</button>" : "") +
+    (o.lunas || o.status === "batal" ? "" : '<button type="button" class="kedua' + (tab === "belum" ? " maju" : "") + '" data-aksi="lunas">Tandai dibayar</button>') +
+    (tab === "lunas" ? '<button type="button" class="kedua" data-aksi="batalLunas">Batalkan tanda dibayar</button>' : "") +
     '<button type="button" class="kedua" data-aksi="ubah">Ubah</button>' +
-    (w ? '<a class="kedua" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + w + "?text=" + encodeURIComponent(aktif(o) ? rincian(o) : "Halo " + o.nama + ",") + '">Chat WA</a>' : "") + "</div></article>";
+    (w ? '<a class="kedua" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + w + "?text=" + encodeURIComponent(tagih ? tagihan(o) : aktif(o) ? rincian(o) : "Halo " + o.nama + ",") + '">' + (tagih ? "Tagih lewat WA" : "Chat WA") + "</a>" : "") + "</div></article>";
 }
 function pasok(a) { // yang masih harus dipesan ke pemasok untuk tanggal ini
   const b = a.filter(o => o.status === "baru"); if (!b.length) return "";
@@ -73,20 +76,23 @@ function gambar() {
   $("#aBulan").textContent = rp(jml(sah.filter(o => o.tgl.startsWith(bln)), kue));
   $("#aUntung").textContent = MODAL || sah.some(o => o.modal) ? rpm(jml(sah.filter(o => o.tgl.startsWith(bln)), o => untung(o) || 0)) : "–";
   $("#pesanModal").hidden = !!MODAL;
-  const l = daftar.filter(o => (tab === "aktif" ? aktif(o) : o.status === tab) && cocok(o)).sort((a, b) => (tab === "aktif" ? 1 : -1) * ((a.tgl + (a.jam || "99")) < (b.tgl + (b.jam || "99")) ? -1 : 1));
+  $("#jBelum").textContent = sah.filter(TAB.belum).length || "";
+  const l = daftar.filter(o => (tab === "aktif" ? aktif(o) : TAB[tab] ? TAB[tab](o) : o.status === tab) && cocok(o)).sort((a, b) => (tab === "aktif" || tab === "belum" ? 1 : -1) * ((a.tgl + (a.jam || "99")) < (b.tgl + (b.jam || "99")) ? -1 : 1));
+  $("#ringkas").textContent = TAB[tab] && l.length ? l.length + " pesanan, total " + rp(jml(l, total)) + (tab === "belum" ? " belum dibayar" : " sudah dibayar") : "";
   const g = new Map(); l.forEach(o => g.set(o.tgl, [...(g.get(o.tgl) || []), o]));
   $("#daftar").innerHTML = [...g].map(([t, a]) => {
     const s = { q500: jml(a, o => o.q500), q1kg: jml(a, o => o.q1kg) }, dekat = t === hariKe(0) ? "Hari ini, " : t === hariKe(1) ? "Besok, " : "", lewat = tab === "aktif" && t < hariKe(0);
-    return '<section class="hari' + (lewat ? " lewat" : "") + '"><h3>' + (lewat ? "Terlewat, " : dekat) + tglTeks(t) + "</h3><p>" + isi(s) + " (" + kgTeks(kg(s)) + ")</p>" + pasok(a)  + a.map(kartu).join("") + "</section>";
-  }).join("") || '<p class="kosong">' + ($("#cari").value.trim() ? "Tidak ada yang cocok." : tab === "aktif" ? "Belum ada pesanan aktif. Tekan “Catat pesanan” untuk mulai." : "Belum ada pesanan di sini.") + "</p>";
+    return '<section class="hari' + (lewat ? " lewat" : "") + '"><h3>' + (lewat ? "Terlewat, " : dekat) + tglTeks(t) + "</h3><p>" + isi(s) + " (" + kgTeks(kg(s)) + ")</p>" + (tab === "aktif" ? pasok(a) : "") + a.map(kartu).join("") + "</section>";
+  }).join("") || '<p class="kosong">' + ($("#cari").value.trim() ? "Tidak ada yang cocok." : tab === "aktif" ? "Belum ada pesanan aktif. Tekan “Catat pesanan” untuk mulai." : tab === "belum" ? "Semua pesanan sudah dibayar." : "Belum ada pesanan di sini.") + "</p>";
 }
 async function simpan(o) { const h = await minta({ aksi: "simpan", pesanan: o }), i = daftar.findIndex(x => x.id === h.id); if (i < 0) daftar.unshift(h); else daftar[i] = h; gambar(); }
 $("#daftar").addEventListener("click", async e => {
   const b = e.target.closest("[data-aksi]"); if (!b) return;
   const o = daftar.find(x => x.id === b.closest(".pes").dataset.id);
   if (b.dataset.aksi === "ubah") return buka(o);
+  if (b.dataset.aksi === "maju" && LANJUT[o.status][0] === "selesai" && !o.lunas && !confirm("Pesanan " + o.nama + " belum dibayar (" + rp(total(o)) + "). Tetap tandai selesai? Pesanannya masih ada di tab Belum dibayar.")) return;
   b.disabled = true; $("#salahPapan").textContent = "";
-  try { await simpan(b.dataset.aksi === "lunas" ? { ...o, lunas: true } : { ...o, status: LANJUT[o.status][0] }); }
+  try { await simpan(/unas$/.test(b.dataset.aksi) ? { ...o, lunas: b.dataset.aksi === "lunas" } : { ...o, status: LANJUT[o.status][0] }); }
   catch (x) { b.disabled = false; if (x.kode === 401) layar(false); else { $("#salahPapan").textContent = x.message; $("#salahPapan").scrollIntoView({ block: "center" }); } }
 });
 document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { tab = b.dataset.tab; document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-pressed", x === b)); gambar(); }));

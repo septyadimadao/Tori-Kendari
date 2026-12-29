@@ -37,7 +37,7 @@
   </div>
   <div class="alat">
     <div class="tab" role="group" aria-label="Tampilkan">
-      <button type="button" data-tab="aktif" aria-pressed="true">Aktif</button><button type="button" data-tab="selesai" aria-pressed="false">Selesai</button><button type="button" data-tab="batal" aria-pressed="false">Batal</button>
+      <button type="button" data-tab="aktif" aria-pressed="true">Aktif</button><button type="button" data-tab="belum" aria-pressed="false">Belum dibayar <span id="jBelum"></span></button><button type="button" data-tab="lunas" aria-pressed="false">Sudah dibayar</button><button type="button" data-tab="selesai" aria-pressed="false">Selesai</button><button type="button" data-tab="batal" aria-pressed="false">Batal</button>
     </div>
     <input id="cari" type="search" placeholder="Cari nama, nomor, alamat" aria-label="Cari pesanan">
     <button id="aturModal" class="polos" type="button">Harga modal</button>
@@ -45,6 +45,7 @@
   </div>
   <div class="pesanModal" id="pesanModal" hidden><p>Isi harga beli Anda dari pemasok supaya untungnya terhitung.</p><button type="button" class="kedua" id="isiModal">Isi harga modal</button></div>
   <p class="salah" id="salahPapan" role="alert"></p>
+  <p class="ringkas" id="ringkas"></p>
   <div id="daftar"></div>
 </main>
 
