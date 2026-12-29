@@ -2,11 +2,12 @@
 // Kata sandi dipasang di Vercel: Settings > Environment Variables > SANDI_ADMIN (minimal 10 karakter).
 // GET  /api/pesanan : semua pesanan (harus sudah masuk)
 // POST /api/pesanan : {aksi:"masuk", sandi} | {aksi:"keluar"} | {aksi:"simpan", pesanan} | {aksi:"hapus", id} | {aksi:"modal", modal}
+//                     {aksi:"catatKeluar", pengeluaran} | {aksi:"hapusKeluar", id}
 // Harga modal tidak ditulis di sini karena kode ini bisa dilihat umum; diisi pemilik lewat halaman catatan.
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { get, put } from "@vercel/blob";
 
-const BERKAS = "pesanan.json", BERKAS_MODAL = "modal.json";
+const BERKAS = "pesanan.json", BERKAS_MODAL = "modal.json", BERKAS_KELUAR = "pengeluaran.json";
 const HARGA = { q500: 50000, q1kg: 95000 };
 const STATUS = ["baru", "dibuat", "diantar", "selesai", "batal"];
 const LAMA_MASUK = 30 * 86400; // detik
@@ -37,6 +38,8 @@ const rapikan = (s, maks) => String(s ?? "").replace(/[\u0000-\u001f\u007f\u200b
 const bulat = (n, maks) => { n = Number(n || 0); return Number.isInteger(n) && n >= 0 && n <= maks ? n : null; };
 const tanggalBenar = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
 
+const hariIni = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10); // WITA
+
 function periksa(p) {
   const o = {
     nama: rapikan(p.nama, 60), wa: String(p.wa ?? "").replace(/\D/g, "").slice(0, 16),
@@ -50,6 +53,11 @@ function periksa(p) {
   if (!o.q500 && !o.q1kg) return "Isi jumlah mika 500 g atau 1 kg.";
   if (o.ongkir === null || o.ongkirToko === null) return "Ongkir tidak benar.";
   if (!tanggalBenar(o.tgl)) return "Pilih tanggal diterima.";
+  if (o.lunas && p.tglBayar) {
+    if (!tanggalBenar(String(p.tglBayar))) return "Tanggal dibayar tidak benar.";
+    if (p.tglBayar > hariIni()) return "Tanggal dibayar tidak boleh lewat dari hari ini.";
+    o.tglBayar = p.tglBayar;
+  }
   return o;
 }
 
@@ -59,18 +67,18 @@ async function bacaModal() {
 }
 // Penanda versi (etag) dari CDN menjadi lemah (W/"...") saat isinya dikompres, dan put menolaknya. Karena itu
 // isi diminta tanpa kompresi dan awalan W/ dibuang.
-async function baca() {
-  const r = await get(BERKAS, { access: "private", useCache: false, headers: { "accept-encoding": "identity" } });
+async function baca(berkas = BERKAS) {
+  const r = await get(berkas, { access: "private", useCache: false, headers: { "accept-encoding": "identity" } });
   if (!r) return { daftar: [], etag: null };
   return { daftar: JSON.parse(await new Response(r.stream).text()), etag: r.blob.etag.replace(/^W\//, "") };
 }
 // ubah(daftar) mengembalikan daftar baru, atau null jika datanya tidak ditemukan
-async function tulis(ubah) {
+async function tulis(ubah, berkas = BERKAS) {
   for (let i = 0; i < 6; i++) {
     try {
-      const { daftar, etag } = await baca(), baru = ubah(daftar);
+      const { daftar, etag } = await baca(berkas), baru = ubah(daftar);
       if (!baru) return null;
-      await put(BERKAS, JSON.stringify(baru), {
+      await put(berkas, JSON.stringify(baru), {
         access: "private", contentType: "application/json", cacheControlMaxAge: 60,
         ...(etag ? { allowOverwrite: true, ifMatch: etag } : {})
       });
@@ -86,7 +94,7 @@ async function tulis(ubah) {
 export async function GET(request) {
   if (!sandi()) return tolak("Kata sandi belum dipasang di Vercel.", 503);
   if (!sudahMasuk(request)) return tolak("Masuk dulu.", 401);
-  try { const [{ daftar }, modal] = await Promise.all([baca(), bacaModal()]); return json({ daftar, harga: HARGA, modal }); }
+  try { const [{ daftar }, modal, keluar] = await Promise.all([baca(), bacaModal(), baca(BERKAS_KELUAR)]); return json({ daftar, harga: HARGA, modal, pengeluaran: keluar.daftar }); }
   catch (e) { console.error("baca pesanan gagal:", e); return tolak("Catatan belum bisa dimuat.", 500); }
 }
 
@@ -127,10 +135,13 @@ export async function POST(request) {
       const modal = id ? null : await bacaModal();
       let hasil;
       const ada = await tulis(d => {
+        if (!id && o.lunas) o.tglBayar ||= hariIni();
         if (!id) return [hasil = { id: baru, t, harga: HARGA, ...(modal ? { modal } : {}), ...o }, ...d];
         const lama = d.find(x => x.id === id);
         if (!lama) return null;
         hasil = { ...lama, ...o, diubah: t };       // harga dan modal lama tetap dipakai
+        if (!o.lunas) delete hasil.tglBayar;
+        else if (!lama.lunas) hasil.tglBayar = o.tglBayar || hariIni();
         return d.map(x => x === lama ? hasil : x);
       });
       return ada ? json(hasil, id ? 200 : 201) : tolak("Pesanan ini sudah tidak ada.", 404);
@@ -140,6 +151,18 @@ export async function POST(request) {
       if (!modal.q500 || !modal.q1kg) return tolak("Isi harga modal kedua kemasan.", 400);
       await put(BERKAS_MODAL, JSON.stringify(modal), { access: "private", contentType: "application/json", cacheControlMaxAge: 60, allowOverwrite: true });
       return json({ modal });
+    }
+    if (b.aksi === "catatKeluar") {
+      const p = b.pengeluaran || {}, o = { id: randomUUID().slice(0, 8), t: Date.now(), tgl: String(p.tgl ?? ""), ket: rapikan(p.ket, 80), jumlah: bulat(p.jumlah, 100000000) };
+      if (!o.ket) return tolak("Isi untuk apa pengeluarannya.", 400);
+      if (!o.jumlah) return tolak("Isi jumlah uangnya.", 400);
+      if (!tanggalBenar(o.tgl) || o.tgl > hariIni()) return tolak("Pilih tanggal hari ini atau sebelumnya.", 400);
+      await tulis(d => [o, ...d], BERKAS_KELUAR);
+      return json(o, 201);
+    }
+    if (b.aksi === "hapusKeluar") {
+      const ada = await tulis(d => d.some(x => x.id === b.id) ? d.filter(x => x.id !== b.id) : null, BERKAS_KELUAR);
+      return ada ? json({ ok: true }) : tolak("Catatan ini sudah tidak ada.", 404);
     }
     if (b.aksi === "hapus") {
       const ada = await tulis(d => d.some(x => x.id === b.id) ? d.filter(x => x.id !== b.id) : null);

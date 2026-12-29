@@ -5,13 +5,16 @@ const esc = t => String(t).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"
 const hariKe = n => new Date(Date.now() + 8 * 3600e3 + n * 864e5).toISOString().slice(0, 10); // waktu WITA
 const tglTeks = (s, o = { weekday: "long", day: "numeric", month: "long" }) => new Date(s + "T00:00").toLocaleDateString("id-ID", o);
 const kg = o => o.q500 * .5 + o.q1kg, kgTeks = n => n.toLocaleString("id-ID") + " kg";
-let HARGA = { q500: 50000, q1kg: 95000 }, MODAL = null, daftar = [], tab = "aktif", sedang = null;
+let HARGA = { q500: 50000, q1kg: 95000 }, MODAL = null, daftar = [], keluar = [], tab = "aktif", sedang = null;
 const kue = o => { const h = o.harga || HARGA; return o.q500 * h.q500 + o.q1kg * h.q1kg; };
 const total = o => kue(o) + (o.cara === "ambil" ? 0 : o.ongkir);
 const modal = o => { const m = o.modal || MODAL; return m ? o.q500 * m.q500 + o.q1kg * m.q1kg : null; };
 const ongkirToko = o => o.cara === "ambil" ? 0 : o.ongkirToko || 0; // ongkir yang ditanggung toko mengurangi untung
 const untung = o => { const m = modal(o); return m === null ? null : kue(o) - m - ongkirToko(o); };
-const rpm = n => n < 0 ? "−" + rp(-n) : rp(n);
+const rpm = n => n < 0 ? "−" + rp(-n) : rp(n || 0);
+const wita = t => new Date(t + 8 * 3600e3).toISOString().slice(0, 10);
+// pesanan lama belum punya tanggal uang masuk: pakai tanggal diterima, tetapi tidak lebih dari hari terakhir dicatat
+const bayarPada = o => o.tglBayar || [o.tgl, wita(o.diubah || o.t)].sort()[0];
 const isi = o => [o.q500 && o.q500 + " mika 500 g", o.q1kg && o.q1kg + " mika 1 kg"].filter(Boolean).join(", ");
 const waNomor = s => { s = s.replace(/\D/g, ""); return s.startsWith("0") ? "62" + s.slice(1) : s.startsWith("8") ? "62" + s : s; };
 const LANJUT = { baru: ["dibuat", "Sudah dipesan ke pemasok"], dibuat: ["diantar", "Siap diantar"], diantar: ["selesai", "Selesai"] };
@@ -25,9 +28,9 @@ async function minta(data) {
   if (!r.ok) { const e = new Error(j.error || "Ada gangguan. Coba lagi."); e.kode = r.status; throw e; }
   return j;
 }
-function layar(masuk) { $("#pintu").hidden = masuk; $("#papan").hidden = $("#tambah").hidden = $("#keluar").hidden = !masuk; if (!masuk && $("#lembar").open) $("#lembar").close(); }
+function layar(masuk) { $("#pintu").hidden = masuk; $("#papan").hidden = $("#keluar").hidden = !masuk; $("#tambah").hidden = !masuk || !$("#vUang").hidden; if (!masuk && $("#lembar").open) $("#lembar").close(); }
 async function muat() {
-  try { const j = await minta(); daftar = j.daftar; HARGA = j.harga; MODAL = j.modal; layar(true); $("#salahPapan").textContent = ""; gambar(); }
+  try { const j = await minta(); daftar = j.daftar; HARGA = j.harga; MODAL = j.modal; keluar = j.pengeluaran || []; layar(true); $("#salahPapan").textContent = ""; gambar(); }
   catch (e) {
     if (e.kode === 401 || e.kode === 503) { layar(false); $("#salahMasuk").textContent = e.kode === 503 ? e.message : ""; }
     else { layar(true); $("#salahPapan").textContent = e.message; }
@@ -39,7 +42,7 @@ $("#fMasuk").addEventListener("submit", async e => {
   catch (x) { $("#salahMasuk").textContent = x.message; }
   b.disabled = false;
 });
-$("#keluar").addEventListener("click", async () => { try { await minta({ aksi: "keluar" }); daftar = []; $("#daftar").innerHTML = ""; layar(false); } catch (e) { $("#salahPapan").textContent = e.message; } });
+$("#keluar").addEventListener("click", async () => { try { await minta({ aksi: "keluar" }); daftar = []; keluar = []; $("#daftar").innerHTML = $("#lap").innerHTML = $("#hasil").innerHTML = $("#tiga").innerHTML = $("#daftarKeluar").innerHTML = ""; layar(false); } catch (e) { $("#salahPapan").textContent = e.message; } });
 
 /* papan */
 const TAB = { belum: o => o.status !== "batal" && !o.lunas, lunas: o => o.status !== "batal" && o.lunas };
@@ -73,8 +76,8 @@ function gambar() {
   const jalan = daftar.filter(aktif), sah = daftar.filter(o => o.status !== "batal"), bln = hariKe(0).slice(0, 7), jml = (a, f) => a.reduce((s, o) => s + f(o), 0);
   $("#aAktif").textContent = jalan.length;
   $("#aBelum").textContent = rp(jml(sah.filter(o => !o.lunas), total));
-  $("#aBulan").textContent = rp(jml(sah.filter(o => o.tgl.startsWith(bln)), kue));
-  $("#aUntung").textContent = MODAL || sah.some(o => o.modal) ? rpm(jml(sah.filter(o => o.tgl.startsWith(bln)), o => untung(o) || 0)) : "–";
+  const ini = hitung(bln); $("#aBulan").textContent = rp(ini.masuk); $("#aUntung").textContent = untungTeks(ini);
+  gambarUang();
   $("#pesanModal").hidden = !!MODAL;
   $("#jBelum").textContent = sah.filter(TAB.belum).length || "";
   const l = daftar.filter(o => (tab === "aktif" ? aktif(o) : TAB[tab] ? TAB[tab](o) : o.status === tab) && cocok(o)).sort((a, b) => (tab === "aktif" || tab === "belum" ? 1 : -1) * ((a.tgl + (a.jam || "99")) < (b.tgl + (b.jam || "99")) ? -1 : 1));
@@ -92,26 +95,85 @@ $("#daftar").addEventListener("click", async e => {
   if (b.dataset.aksi === "ubah") return buka(o);
   if (b.dataset.aksi === "maju" && LANJUT[o.status][0] === "selesai" && !o.lunas && !confirm("Pesanan " + o.nama + " belum dibayar (" + rp(total(o)) + "). Tetap tandai selesai? Pesanannya masih ada di tab Belum dibayar.")) return;
   b.disabled = true; $("#salahPapan").textContent = "";
-  try { await simpan(/unas$/.test(b.dataset.aksi) ? { ...o, lunas: b.dataset.aksi === "lunas" } : { ...o, status: LANJUT[o.status][0] }); }
+  try { await simpan(/unas$/.test(b.dataset.aksi) ? { ...o, lunas: b.dataset.aksi === "lunas", tglBayar: hariKe(0) } : { ...o, status: LANJUT[o.status][0] }); }
   catch (x) { b.disabled = false; if (x.kode === 401) layar(false); else { $("#salahPapan").textContent = x.message; $("#salahPapan").scrollIntoView({ block: "center" }); } }
 });
 document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { tab = b.dataset.tab; document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-pressed", x === b)); gambar(); }));
 $("#cari").addEventListener("input", gambar);
-$("#unduh").addEventListener("click", () => {
+function unduhCsv(b, nama) {
   const sel = v => { v = String(v); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-  const b = [["Tanggal diterima", "Jam", "Nama", "WhatsApp", "Mika 500 g", "Mika 1 kg", "Harga kue", "Ongkir", "Total", "Modal", "Ongkir ditanggung toko", "Untung", "Pengambilan", "Alamat", "Catatan", "Status", "Dibayar", "Dicatat"],
-    ...[...daftar].sort((a, b) => a.tgl < b.tgl ? -1 : 1).map(o => [o.tgl, o.jam, o.nama, o.wa, o.q500, o.q1kg, kue(o), o.cara === "ambil" ? 0 : o.ongkir, total(o), modal(o) ?? "", ongkirToko(o), untung(o) ?? "", o.cara === "ambil" ? "Ambil sendiri" : "Diantar", o.alamat, o.catatan, NAMA[o.status], o.lunas ? "Ya" : "Belum", new Date(o.t + 8 * 3600e3).toISOString().slice(0, 10)])];
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + b.map(r => r.map(sel).join(";")).join("\r\n")], { type: "text/csv" }));
-  a.download = "pesanan-tori-" + hariKe(0) + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  a.download = nama + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+$("#unduh").addEventListener("click", () => {
+  const b = [["Tanggal diterima", "Jam", "Nama", "WhatsApp", "Mika 500 g", "Mika 1 kg", "Harga kue", "Ongkir", "Total", "Modal", "Ongkir ditanggung toko", "Untung", "Pengambilan", "Alamat", "Catatan", "Status", "Dibayar", "Tanggal uang masuk", "Dicatat"],
+    ...[...daftar].sort((a, b) => a.tgl < b.tgl ? -1 : 1).map(o => [o.tgl, o.jam, o.nama, o.wa, o.q500, o.q1kg, kue(o), o.cara === "ambil" ? 0 : o.ongkir, total(o), modal(o) ?? "", ongkirToko(o), untung(o) ?? "", o.cara === "ambil" ? "Ambil sendiri" : "Diantar", o.alamat, o.catatan, NAMA[o.status], o.lunas ? "Ya" : "Belum", o.lunas ? bayarPada(o) : "", wita(o.t)])];
+  unduhCsv(b, "pesanan-tori-" + hariKe(0));
+});
+
+/* keuangan: dihitung dari pesanan yang sudah dibayar, menurut tanggal uang masuk */
+let per = "hari", titik = hariKe(0);
+function hitung(awal) {
+  const a = daftar.filter(o => o.status !== "batal" && o.lunas && bayarPada(o).startsWith(awal)), j = f => a.reduce((s, o) => s + f(o), 0);
+  const h = { n: a.length, q500: j(o => o.q500), q1kg: j(o => o.q1kg), masuk: j(total), modal: j(o => modal(o) || 0), kurang: a.filter(o => modal(o) === null).length,
+    ongkir: j(o => total(o) - kue(o) + ongkirToko(o)), lain: keluar.filter(x => x.tgl.startsWith(awal)).reduce((s, x) => s + x.jumlah, 0) };
+  h.untung = h.masuk - h.modal - h.ongkir - h.lain; return h;
+}
+const untungTeks = h => h.kurang ? "–" : rpm(h.untung), warna = h => h.kurang || !h.untung ? "" : h.untung < 0 ? "minus" : "plus";
+const namaMasa = m => m.length === 10 ? tglTeks(m, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : m.length === 7 ? tglTeks(m + "-01", { month: "long", year: "numeric" }) : m;
+const lingkup = () => per === "hari" ? titik.slice(0, 7) : per === "bulan" ? titik.slice(0, 4) : "";
+function barisUang() { // satu baris per hari, bulan atau tahun yang ada isinya
+  const p = { hari: 10, bulan: 7, tahun: 4 }[per], l = lingkup();
+  return [...new Set([...daftar.filter(o => o.status !== "batal" && o.lunas).map(bayarPada), ...keluar.map(x => x.tgl)].filter(t => t.startsWith(l)).map(t => t.slice(0, p)))].sort().reverse().map(m => [m, hitung(m)]);
+}
+function gambarUang() {
+  const kini = hariKe(0), l = lingkup(), h = hitung(l), b = barisUang(), jual = isi(h);
+  $("#tiga").innerHTML = [["Hari ini", kini], ["Bulan ini", kini.slice(0, 7)], ["Tahun ini", kini.slice(0, 4)]].map(([n, m]) => { const x = hitung(m); return "<div><span>" + n + "</span><b>" + rp(x.masuk) + '</b><small>' + x.n + ' pesanan · untung <span class="' + warna(x) + '">' + untungTeks(x) + "</span></small></div>"; }).join("");
+  $("#geser").hidden = per === "tahun"; $("#masa").textContent = l ? namaMasa(l) : ""; $("#lanjut").disabled = l >= kini.slice(0, l.length);
+  $("#kolom").textContent = { hari: "Tanggal", bulan: "Bulan", tahun: "Tahun" }[per];
+  $("#hasil").innerHTML = [["Pemasukan", rp(h.masuk)], ["Modal kue", h.kurang ? "belum diisi" : rpm(-h.modal)], ["Ongkos kirim", rpm(-h.ongkir)], ["Pengeluaran lain", rpm(-h.lain)]].map(([n, v]) => "<div><dt>" + n + "</dt><dd>" + v + "</dd></div>").join("") +
+    '<div class="akhir"><dt>Untung bersih</dt><dd class="' + warna(h) + '">' + untungTeks(h) + "</dd></div>";
+  $("#infoUang").textContent = (h.kurang ? "Isi harga modal dulu di halaman Pesanan supaya untungnya terhitung. " : "") + (jual ? "Terjual " + jual + " (" + kgTeks(kg(h)) + ") dari " + h.n + " pesanan." : "");
+  $("#lap").innerHTML = b.map(([m, x]) => "<tr><th scope=\"row\">" + (per === "hari" ? namaMasa(m) : '<button type="button" class="polos" data-masa="' + m + '">' + namaMasa(m) + "</button>") + "<small>" + x.n + " pesanan" + (x.lain ? ", keluar " + rp(x.lain) : "") + "</small></th><td>" + rp(x.masuk) + '</td><td class="' + warna(x) + '">' + untungTeks(x) + "</td></tr>").join("") || '<tr><td colspan="3" class="kosong">Belum ada uang masuk atau keluar.</td></tr>';
+  $("#unduhUang").hidden = !b.length;
+  const k = keluar.filter(x => x.tgl.startsWith(l)).sort((a, c) => a.tgl < c.tgl ? 1 : a.tgl > c.tgl ? -1 : c.t - a.t);
+  $("#daftarKeluar").innerHTML = k.map(x => '<li data-id="' + x.id + '"><span>' + esc(x.ket) + "<small>" + tglTeks(x.tgl, { day: "numeric", month: "long", year: "numeric" }) + "</small></span><b>" + rp(x.jumlah) + '</b><button type="button" class="hapus" aria-label="Hapus ' + esc(x.ket) + '">Hapus</button></li>').join("") || '<li class="kosong">Belum ada pengeluaran lain.</li>';
+}
+const tekan = (n, v) => document.querySelectorAll("[data-" + n + "]").forEach(x => x.setAttribute("aria-pressed", x.dataset[n] === v));
+const pilihPer = v => { per = v; tekan("per", v); gambarUang(); };
+document.querySelectorAll("[data-lihat]").forEach(b => b.addEventListener("click", () => { const u = b.dataset.lihat === "uang"; tekan("lihat", b.dataset.lihat); $("#vUang").hidden = !u; $("#vPesanan").hidden = $("#tambah").hidden = u; }));
+document.querySelectorAll("[data-per]").forEach(b => b.addEventListener("click", () => { titik = hariKe(0); pilihPer(b.dataset.per); }));
+const geser = n => { const [y, m] = titik.split("-").map(Number); titik = per === "hari" ? new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 10) : y + n + "-01-01"; gambarUang(); };
+$("#mundur").addEventListener("click", () => geser(-1)); $("#lanjut").addEventListener("click", () => geser(1));
+$("#lap").addEventListener("click", e => { const b = e.target.closest("[data-masa]"); if (!b) return; titik = (b.dataset.masa + "-01-01").slice(0, 10); pilihPer(per === "tahun" ? "bulan" : "hari"); });
+$("#unduhUang").addEventListener("click", () => {
+  const r = (n, h) => [n, h.n, h.q500, h.q1kg, h.masuk, h.kurang ? "" : h.modal, h.ongkir, h.lain, h.kurang ? "" : h.untung];
+  unduhCsv([[$("#kolom").textContent, "Pesanan", "Mika 500 g", "Mika 1 kg", "Pemasukan", "Modal kue", "Ongkos kirim", "Pengeluaran lain", "Untung bersih"], ...barisUang().reverse().map(([m, h]) => r(m, h)), r("Total", hitung(lingkup()))], "keuangan-tori-" + (lingkup() || "semua"));
+});
+const FK = $("#fKeluar").elements;
+$("#tambahKeluar").addEventListener("click", () => { $("#fKeluar").reset(); FK.tgl.value = FK.tgl.max = hariKe(0); $("#salahKeluar").textContent = ""; $("#lembarKeluar").showModal(); });
+$("#tutupKeluar").addEventListener("click", () => $("#lembarKeluar").close());
+$("#fKeluar").addEventListener("submit", async e => {
+  e.preventDefault(); const b = $("#fKeluar .utama"); if (b.disabled) return; b.disabled = true; $("#salahKeluar").textContent = "";
+  try { keluar.unshift(await minta({ aksi: "catatKeluar", pengeluaran: { ket: FK.ket.value, jumlah: angka(FK.jumlah.value), tgl: FK.tgl.value } })); gambar(); $("#lembarKeluar").close(); }
+  catch (x) { $("#salahKeluar").textContent = x.message; }
+  b.disabled = false;
+});
+$("#daftarKeluar").addEventListener("click", async e => {
+  const b = e.target.closest(".hapus"); if (!b) return; const x = keluar.find(k => k.id === b.closest("li").dataset.id);
+  if (!confirm("Hapus pengeluaran " + x.ket + " (" + rp(x.jumlah) + ")?")) return;
+  b.disabled = true; $("#salahPapan").textContent = "";
+  try { await minta({ aksi: "hapusKeluar", id: x.id }); keluar = keluar.filter(k => k !== x); gambar(); } catch (y) { b.disabled = false; if (y.kode === 401) layar(false); else { $("#salahPapan").textContent = y.message; $("#salahPapan").scrollIntoView({ block: "center" }); } }
 });
 
 /* formulir */
 const F = $("#fPesan").elements, angka = s => parseInt(String(s).replace(/\D/g, ""), 10) || 0;
-const ambil = () => ({ ...(sedang ? { id: sedang.id, harga: sedang.harga, modal: sedang.modal } : {}), nama: F.nama.value, wa: F.wa.value, q500: angka(F.q500.value), q1kg: angka(F.q1kg.value), tgl: F.tgl.value, jam: F.jam.value, cara: F.cara.value, ongkir: F.cara.value === "ambil" ? 0 : angka(F.ongkir.value), ongkirToko: F.cara.value === "ambil" || $("#wToko").hidden ? 0 : angka(F.ongkirToko.value), alamat: F.cara.value === "ambil" ? "" : F.alamat.value, catatan: F.catatan.value, status: F.status.value, lunas: F.lunas.checked });
+const ambil = () => ({ ...(sedang ? { id: sedang.id, harga: sedang.harga, modal: sedang.modal } : {}), nama: F.nama.value, wa: F.wa.value, q500: angka(F.q500.value), q1kg: angka(F.q1kg.value), tgl: F.tgl.value, jam: F.jam.value, cara: F.cara.value, ongkir: F.cara.value === "ambil" ? 0 : angka(F.ongkir.value), ongkirToko: F.cara.value === "ambil" || $("#wToko").hidden ? 0 : angka(F.ongkirToko.value), alamat: F.cara.value === "ambil" ? "" : F.alamat.value, catatan: F.catatan.value, status: F.status.value, lunas: F.lunas.checked, tglBayar: F.lunas.checked ? F.tglBayar.value : "" });
 function segar() {
   $("#wToko").hidden = F.cara.value === "ambil" || (kg({ q500: angka(F.q500.value), q1kg: angka(F.q1kg.value) }) < GRATIS_KG && !angka(F.ongkirToko.value));
   const o = ambil(), antar = o.cara === "antar", u = untung(o);
   $("#untung").textContent = u === null || !kue(o) ? "" : u < 0 ? "Rugi " + rp(-u) : "Untung " + rp(u); $("#untung").style.color = u < 0 ? "var(--bata)" : "";
+  $("#wBayar").hidden = !F.lunas.checked;
   $("#wAlamat").hidden = $("#wOngkir").hidden = !antar;
   $("#total").textContent = rp(total(o));
   $("#infoOngkir").textContent = !antar ? "" : kg(o) >= GRATIS_KG ? "Pesanan " + kgTeks(kg(o)) + ": gratis ongkir untuk pembeli, isi 0. Biaya kirimnya isi di bawah." : o.ongkir ? "" : "Ongkir ditanggung pembeli. Isi kalau biayanya sudah diketahui.";
@@ -121,7 +183,7 @@ function buka(o) {
   sedang = o || null; $("#fPesan").reset();
   const d = o || { tgl: hariKe(1), status: "baru", cara: "antar", q500: 0, q1kg: 0, ongkir: 0, ongkirToko: 0 };
   for (const k of ["nama", "wa", "q500", "q1kg", "tgl", "jam", "cara", "ongkir", "ongkirToko", "alamat", "catatan", "status"]) F[k].value = d[k] ?? (k === "ongkirToko" ? 0 : "");
-  F.lunas.checked = !!d.lunas; $("#judul").textContent = o ? "Ubah pesanan" : "Catat pesanan";
+  F.lunas.checked = !!d.lunas; F.tglBayar.max = hariKe(0); F.tglBayar.value = d.lunas ? bayarPada(d) : hariKe(0); $("#judul").textContent = o ? "Ubah pesanan" : "Catat pesanan";
   $("#tempel").hidden = !!o; $("#tempel").open = false; $("#teks").value = ""; $("#hapus").hidden = $("#wStatus").hidden = !o;
   $("#salahPesan").textContent = $("#infoBaca").textContent = ""; segar(); $("#lembar").showModal(); $("#lembar").scrollTop = 0;
 }
@@ -189,5 +251,5 @@ $("#baca").addEventListener("click", () => {
   const ada = Object.keys(o).map(k => N[k]);
   $("#infoBaca").textContent = ada.length ? "Terisi: " + ada.join(", ") + ". Cek dulu sebelum disimpan." : "Tidak ada yang terbaca. Isi manual di bawah, ya."; segar();
 });
-document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("#papan").hidden && !$("#lembar").open && !$("#lembarModal").open) muat(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("#papan").hidden && !$("#lembar").open && !$("#lembarModal").open && !$("#lembarKeluar").open) muat(); });
 muat();
