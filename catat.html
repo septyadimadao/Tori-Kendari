@@ -5,22 +5,29 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Catatan Pesanan · Tori Kendari</title>
-<meta name="theme-color" content="#1F0805">
+<title>Panel Admin · Tori Kendari</title>
+<meta name="theme-color" content="#0B0812">
 <link rel="icon" href="favicon.svg?v=3" type="image/svg+xml">
 <link rel="apple-touch-icon" href="ikon-180.png?v=3">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="catat.css">
 </head>
 <body>
-<header>
-  <div class="isi atas"><img src="logo.svg" width="54" height="55" alt=""><b>Catatan Pesanan</b><button id="keluar" class="polos" type="button" hidden>Keluar</button></div>
-</header>
+<div class="langit-admin" aria-hidden="true"></div>
+<aside class="sisi" id="sisi" hidden>
+  <a class="merek" href="index.html" aria-label="Buka website Tori Kendari"><img src="logo.svg" width="54" height="55" alt=""><span><b>Tori <i>Kendari</i></b><small>Panel Admin</small></span></a>
+  <nav aria-label="Menu admin"><p>Admin</p>
+    <button type="button" data-lihat="pesanan" aria-pressed="true"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>Pesanan<span class="lencana" id="jAktif"></span></button>
+    <button type="button" data-lihat="uang" aria-pressed="false"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-7"/></svg>Keuangan</button>
+  </nav>
+  <button id="keluar" class="keluarBtn" type="button"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Keluar</button>
+</aside>
 
 <main class="isi" id="pintu" hidden>
   <form id="fMasuk" class="kotak masuk">
-    <h1>Masuk</h1>
-    <p>Halaman ini hanya untuk pemilik toko.</p>
+    <img src="logo.svg" width="84" height="86" alt="">
+    <h1>Panel Admin</h1>
+    <p>Masuk untuk mengelola pesanan dan keuangan Tori Kendari.</p>
     <input type="text" name="username" value="tori-kendari" autocomplete="username" hidden>
     <label>Kata sandi<input id="sandi" type="password" autocomplete="current-password" required></label>
     <p class="salah" id="salahMasuk" role="alert"></p>
@@ -29,11 +36,11 @@
 </main>
 
 <main class="isi" id="papan" hidden>
-  <div class="tab lihat" role="group" aria-label="Halaman"><button type="button" data-lihat="pesanan" aria-pressed="true">Pesanan</button><button type="button" data-lihat="uang" aria-pressed="false">Keuangan</button></div>
+  <div class="sapa"><div><p id="salam">Selamat datang</p><h1>Halo, <span>Septyadi Madao</span></h1></div><div class="jam" aria-hidden="true"><b id="jam">--.--.--</b><small id="tglKini"></small></div></div>
   <p class="salah" id="salahPapan" role="alert"></p>
   <section id="vPesanan">
   <div class="angka">
-    <div><span>Pesanan aktif</span><b id="aAktif">0</b></div>
+    <div class="utamaAngka"><span>Pesanan aktif</span><b id="aAktif">0</b></div>
     <div><span>Belum dibayar</span><b id="aBelum">Rp 0</b></div>
     <div><span>Pemasukan bulan ini</span><b id="aBulan">Rp 0</b></div>
     <div><span>Untung bulan ini</span><b id="aUntung">Rp 0</b></div>
@@ -43,8 +50,8 @@
       <button type="button" data-tab="aktif" aria-pressed="true">Aktif</button><button type="button" data-tab="belum" aria-pressed="false">Belum dibayar <span id="jBelum"></span></button><button type="button" data-tab="lunas" aria-pressed="false">Sudah dibayar</button><button type="button" data-tab="selesai" aria-pressed="false">Selesai</button><button type="button" data-tab="batal" aria-pressed="false">Batal</button>
     </div>
     <input id="cari" type="search" placeholder="Cari nama, nomor, alamat" aria-label="Cari pesanan">
-    <button id="aturModal" class="polos" type="button">Harga modal</button>
-    <button id="unduh" class="polos" type="button">Unduh untuk Excel</button>
+    <button id="aturModal" class="kedua" type="button">Harga modal</button>
+    <button id="unduh" class="kedua" type="button"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Unduh Excel</button>
   </div>
   <div class="pesanModal" id="pesanModal" hidden><p>Isi harga beli Anda dari pemasok supaya untungnya terhitung.</p><button type="button" class="kedua" id="isiModal">Isi harga modal</button></div>
   <p class="ringkas" id="ringkas"></p>
@@ -56,15 +63,21 @@
       <div class="tab" role="group" aria-label="Laporan per"><button type="button" data-per="hari" aria-pressed="true">Per hari</button><button type="button" data-per="bulan" aria-pressed="false">Per bulan</button><button type="button" data-per="tahun" aria-pressed="false">Per tahun</button></div>
       <div class="geser" id="geser"><button type="button" class="kedua" id="mundur" aria-label="Sebelumnya">‹</button><b id="masa" aria-live="polite"></b><button type="button" class="kedua" id="lanjut" aria-label="Berikutnya">›</button></div>
     </div>
-    <dl class="hasil" id="hasil"></dl>
-    <p class="info" id="infoUang"></p>
-    <table class="lap"><thead><tr><th scope="col" id="kolom">Tanggal</th><th scope="col">Pemasukan</th><th scope="col">Untung</th></tr></thead><tbody id="lap"></tbody></table>
-    <button type="button" class="polos" id="unduhUang">Unduh laporan ini untuk Excel</button>
+    <div class="ekspor" id="ekspor"><div><b>Laporan keuangan</b><small id="masaEkspor"></small></div><button type="button" class="utama" id="unduhPdf"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Unduh PDF</button><button type="button" class="kedua" id="unduhUang"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Unduh Excel</button><button type="button" class="kedua" id="cetak"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg>Cetak</button></div>
+    <div class="duaKolom">
+      <figure class="panel" id="wGrafik"><figcaption><b id="judulGrafik">Pemasukan dan untung</b><span class="legenda"><i class="s1"></i>Pemasukan<i class="s2"></i>Untung</span></figcaption><div id="grafik"></div></figure>
+      <div class="panel"><b>Rincian</b><dl class="hasil" id="hasil"></dl><p class="info" id="infoUang"></p></div>
+    </div>
+    <div class="panel"><table class="lap"><thead><tr><th scope="col" id="kolom">Tanggal</th><th scope="col">Pemasukan</th><th scope="col">Untung</th></tr></thead><tbody id="lap"></tbody></table></div>
+    <div class="panel">
     <div class="baris judulKeluar"><h2>Pengeluaran lain</h2><button type="button" class="kedua" id="tambahKeluar" aria-label="Catat pengeluaran">+ Tambah</button></div>
     <p class="info">Ongkir, bensin, plastik, iklan, dan lainnya. Modal kue dan ongkir yang sudah diisi di pesanan terhitung otomatis.</p>
     <ul class="keluar" id="daftarKeluar"></ul>
+    </div>
   </section>
 </main>
+
+<nav class="bawah" id="bawah" aria-label="Menu admin" hidden><button type="button" data-lihat="pesanan" aria-pressed="true"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>Pesanan</button><button type="button" data-lihat="uang" aria-pressed="false"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-7"/></svg>Keuangan</button><button type="button" id="keluar2"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Keluar</button></nav>
 
 <button id="tambah" class="utama melayang" type="button" hidden>+ Catat pesanan</button>
 
@@ -124,6 +137,7 @@
     <button class="utama" type="submit">Simpan pengeluaran</button>
   </form>
 </dialog>
+<script src="laporan.js"></script>
 <script src="catat.js"></script>
 </body>
 </html>

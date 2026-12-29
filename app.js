@@ -249,19 +249,19 @@ async function ambilUlasan(){
   const form = $("#rvForm"); if (!form) return;
   const err = $("#rvErr"), kirim = $("#rvKirim");
   let daftar = [];
-  const foto = '<img src="foto/mika-500g.jpg" width="1200" height="900" alt="Kue tori dalam kemasan mika 500 g">';
+  const foto = '<img class="b3 melayang3" src="foto/ikon/ulasan3d.webp" width="640" height="640" alt="">';
   function gambar(gagal){
     const total = daftar.length, sum = $("#rvSum");
     sum.classList.toggle("rv-sum", !!total); sum.classList.toggle("rv-foto", !total);
     if (total) {
       const avg = daftar.reduce((t, u) => t + u.n, 0) / total;
-      sum.innerHTML = '<span class="rv-avg">' + avg.toFixed(1).replace(".", ",") + '</span><span class="rv-stars" aria-hidden="true">' + bintang(Math.round(avg)) + '</span><span class="rv-count">' + total + ' ulasan</span><div class="rv-bars">' +
+      sum.innerHTML = '<img class="k3" src="foto/ikon/bintang.webp" width="340" height="340" alt=""><span class="rv-avg">' + avg.toFixed(1).replace(".", ",") + '</span><span class="rv-stars" aria-hidden="true">' + bintang(Math.round(avg)) + '</span><span class="rv-count">' + total + ' ulasan</span><div class="rv-bars">' +
         [5, 4, 3, 2, 1].map(k => { const c = daftar.filter(u => u.n === k).length;
           return '<div class="rv-bar"><span>' + k + '★</span><i><b style="width:' + c / total * 100 + '%"></b></i><span>' + c + "</span></div>"; }).join("") + "</div>";
     } else sum.innerHTML = foto;
     $("#rvGrid").innerHTML = total ? daftar.map(kartuUlasan).join("") : gagal
       ? '<div class="rv-empty"><h3>Ulasan belum bisa dimuat</h3><p>Periksa sambungan internet Anda, lalu muat ulang halaman ini.</p></div>'
-      : '<div class="rv-empty"><h3>Ulasan pertama bisa dari Anda</h3><p>Sudah mencoba kue tori kami? Tulis di formulir, langsung tampil di sini.</p><a class="btn btn-rasp btn-sm" href="#tulis">Tulis ulasan</a></div>';
+      : '<div class="rv-empty"><img class="k3" src="foto/ikon/bintang.webp" width="340" height="340" alt=""><h3>Ulasan pertama bisa dari Anda</h3><p>Sudah mencoba kue tori kami? Tulis di formulir, langsung tampil di sini.</p><a class="btn btn-rasp btn-sm" href="#tulis">Tulis ulasan</a></div>';
   }
   $("#rvSum").classList.add("rv-foto"); $("#rvSum").classList.remove("rv-sum"); $("#rvSum").innerHTML = foto;
   ambilUlasan().then(d => { daftar = d; gambar(); }).catch(() => gambar(true));
@@ -335,7 +335,7 @@ async function ambilUlasan(){
 /* muncul saat di-scroll: kartu menyebar dari tumpukan miring (3D), judul naik pelan */
 (() => {
   if (tenang || !("IntersectionObserver" in window) || !Element.prototype.animate) return;
-  const DEK = ".steps,.grid-produk,.r-daftar,.rv-grid,.info-grid,.tip-grid,.loc-grid", nanti = new Map();
+  const DEK = ".steps,.grid-produk,.r-daftar,.rv-grid,.info-grid,.tip-grid,.feats,.loc-grid", nanti = new Map();
   const daftar = (el, cara) => { if (!nanti.has(el) && el.getBoundingClientRect().top > innerHeight * .9) { nanti.set(el, cara); el.classList.add("pre"); io.observe(el); } };
   const tampil = els => els.forEach((el, i) => {
     const cara = nanti.get(el); if (!cara) return; nanti.delete(el); io.unobserve(el); el.classList.remove("pre");
@@ -360,7 +360,7 @@ async function ambilUlasan(){
 /* kartu 3D: miring mengikuti kursor, isi kartu terangkat */
 (() => {
   if (tenang || !matchMedia("(hover:hover) and (pointer:fine)").matches) return;
-  const PILIH = ".step,.grid-produk>*,.info-grid>*,.tip-grid>*,.rv-grid>*,.r-panel";
+  const PILIH = ".step,.grid-produk>*,.feats>*,.info-grid>*,.tip-grid>*,.rv-grid>*,.r-panel";
   let kini = null;
   const lepas = () => { if (kini) { kini.classList.remove("miring"); kini.style.removeProperty("--rx"); kini.style.removeProperty("--ry"); kini = null; } };
   document.addEventListener("pointermove", e => {
@@ -433,4 +433,23 @@ async function ambilUlasan(){
     const akar = document.documentElement; akar.classList.add("vt-rasa"); // hanya panel gambar yang berubah bentuk
     document.startViewTransition(ganti).finished.finally(() => akar.classList.remove("vt-rasa"));
   }));
+})();
+
+/* praktek menyimpan tori: rangkaian gambar 3D, diputar saat terlihat */
+(() => {
+  const g = $("[data-urut]"); if (!g || tenang || !("IntersectionObserver" in window)) return;
+  const n = Number(g.dataset.n), b = $("#putarLagi"), src = i => g.dataset.urut + String(i).padStart(2, "0") + ".webp";
+  const c = document.createElement("canvas"); c.width = c.height = 560; c.setAttribute("aria-hidden", "true"); const x = c.getContext("2d");
+  let bingkai = null, raf = 0;
+  const muat = () => bingkai || (bingkai = Promise.all(Array.from({length:n}, (_, i) => { const m = new Image(); m.src = src(i); return m.decode().then(() => m); })));
+  const lukis = m => { x.clearRect(0, 0, 560, 560); x.drawImage(m, 0, 0, 560, 560); };
+  const main = async () => {
+    try { const f = await muat(); if (!c.isConnected) { lukis(f[0]); g.after(c); g.classList.add("ganti"); }
+      cancelAnimationFrame(raf); b.hidden = true; let t0 = 0, k = -1;
+      const maju = t => { t0 = t0 || t; const i = Math.min(n - 1, Math.floor((t - t0) / 125)); if (i !== k) lukis(f[k = i]); if (i < n - 1) raf = requestAnimationFrame(maju); else b.hidden = false; };
+      raf = requestAnimationFrame(maju);
+    } catch { /* gambar diam tetap tampil */ }
+  };
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); main(); } }, {threshold:.45}).observe(g);
+  b.addEventListener("click", main);
 })();

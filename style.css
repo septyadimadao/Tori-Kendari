@@ -392,6 +392,35 @@ body.cart-open .drawer{transform:none;visibility:visible}
 @media (max-width:620px){.cart-fab .lbl{display:none}}
 
 
+/* gambar 3D di Tentang, Ulasan dan Kontak */
+.k3{display:block;width:124px;height:124px;object-fit:contain;filter:drop-shadow(0 16px 12px rgba(60,20,8,.32));transition:transform .4s cubic-bezier(.2,.9,.3,1.3)}
+:is(.feat,.info,.tip,.kt,.rv-sum):hover .k3{transform:translateY(-6px) scale(1.06)}
+.feat,.info-sec .info,.tips .tip,.rv-sum,.rv-card{background:linear-gradient(#fff,#FFF6E8);border:0;box-shadow:inset 0 -5px 0 #F3DDBB,0 1px 0 #fff,0 26px 44px -28px rgba(60,20,8,.65)}
+.page-first :is(.feat,.rv-sum){--card:#fff;--ink:#2B110A;--muted:#6F4C3C;--judul:#2B110A;--bg-2:#FBF2E2;--line:rgba(94,26,13,.14);color:var(--ink)}
+.feat h3{color:var(--judul)}
+.info{grid-template-columns:auto 1fr;column-gap:22px;align-items:center}.info .k3{grid-row:1/3;width:168px;height:168px}.info-no{align-self:end}.info p{align-self:start}
+.praktek{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(20px,4vw,56px);align-items:center}
+.praktek .tip-grid{grid-template-columns:1fr}
+.praktek .tip{grid-template-columns:auto 1fr;gap:20px;align-items:center;padding:16px 24px 20px 18px}.tip b{display:block;margin-bottom:4px}
+.pr-gbr{position:relative;margin:0;aspect-ratio:1;border-radius:34px;overflow:hidden;background:radial-gradient(60% 50% at 50% 44%,#FFE7B0,transparent),linear-gradient(#FFF8EA,#F6DDB0);box-shadow:inset 0 -6px 0 #E9C68E,0 30px 50px -32px rgba(60,20,8,.7)}
+.pr-gbr :is(img,canvas){display:block;width:100%;height:100%;filter:drop-shadow(0 24px 16px rgba(60,20,8,.26))}.pr-gbr .ganti{display:none}
+.btn-garis2{position:absolute;right:18px;top:18px;background:#fff;color:#2B110A;border:1.5px solid rgba(94,26,13,.25)}
+.kt{display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px;align-items:center;padding-block:14px;border-bottom:1px solid var(--line)}.kt:last-child{border:0}.kt .k3{width:92px;height:92px}.kt .copyrow{margin:0}.kt .hours td{border:0;padding-bottom:0}
+.pin .k3{width:230px;height:230px}.chat-foto{justify-items:start}.chat-foto .pin{width:62%;padding-bottom:20px}
+.rv-foto .b3{border-radius:0;width:min(100%,400px);height:auto;margin:0 auto;filter:drop-shadow(0 34px 26px rgba(10,2,0,.5))}.rv-empty .k3{margin-top:-14px}
+.steps.empat{grid-template-columns:repeat(4,1fr);gap:36px}.empat .step{padding-inline:16px}.empat .s-ikon{width:140px;height:140px}.empat .step:not(:last-child)::after{right:-78px;width:120px;height:60px;top:-30px}.empat .step:nth-child(2)::after{top:auto;bottom:-30px}
+.tengah-ctas{justify-content:center;margin-top:34px}
+.cara{padding-bottom:0}
+.rate-stars img{display:block;width:52px;height:52px;filter:grayscale(1) brightness(1.18) opacity(.42);transition:transform .3s cubic-bezier(.2,.9,.3,1.6),filter .2s}
+.rate-stars input:checked~label img,.rate-stars label:hover img,.rate-stars label:hover~label img{filter:drop-shadow(0 6px 5px rgba(120,60,0,.35))}
+.rate-stars label:hover img{transform:translateY(-4px) rotate(-8deg) scale(1.12)}
+.rate-stars input:focus-visible+label{outline:2px solid #B5391A;outline-offset:2px;border-radius:12px}
+@media (prefers-reduced-motion:no-preference){.melayang3{animation:melayang3 4.5s ease-in-out infinite alternate}@keyframes melayang3{from{transform:translateY(6px) rotate(-3deg)}to{transform:translateY(-8px) rotate(3deg)}}}
+@media (max-width:1080px){.steps.empat{grid-template-columns:1fr 1fr;gap:20px 36px}.empat .step::after{display:none}}
+@media (max-width:900px){.praktek{grid-template-columns:minmax(0,1fr)}.pr-gbr{width:min(100%,460px);margin-inline:auto}}
+@media (max-width:620px){.pin .k3{width:150px;height:150px}.chat-foto .pin{width:66%;padding-inline:14px}.rv-foto .b3{width:240px}.steps.empat{grid-template-columns:1fr;gap:16px}.k3{width:104px;height:104px}.info{column-gap:14px;padding:18px}.info .k3{width:112px;height:112px}.praktek .tip{padding:12px 18px 16px 12px;gap:14px}.kt{grid-template-columns:68px minmax(0,1fr);gap:14px}.kt .hours :is(tr,td){display:block;text-align:left;padding:0}.kt code.small{font-size:.95rem}.kt .k3{width:68px;height:68px}.loc-card{padding:18px}.feats{grid-template-columns:1fr 1fr;gap:12px}.feat{padding:18px 16px 22px}.rate-stars img{width:46px;height:46px}}
+@media (max-width:360px){.feats{grid-template-columns:1fr}.rate-stars img{width:40px;height:40px}}
+
 /* transisi morph antar halaman dan di panel rasa */
 @view-transition{navigation:auto}
 .top{view-transition-name:menu}
@@ -416,7 +445,7 @@ body.cart-open .drawer{transform:none;visibility:visible}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 
 /* kartu miring 3D */
-.step,.grid-produk>*,.info-grid>*,.tip-grid>*,.rv-grid>*,.r-panel{transition:transform .35s ease-out,box-shadow .35s}
+.step,.grid-produk>*,.feats>*,.info-grid>*,.tip-grid>*,.rv-grid>*,.r-panel{transition:transform .35s ease-out,box-shadow .35s}
 .miring{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(10px);transition-duration:.12s}
 .pre{opacity:0}
 body.keluar main{opacity:0;transition:opacity .22s}
