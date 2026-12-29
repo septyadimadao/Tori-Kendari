@@ -332,16 +332,43 @@ async function ambilUlasan(){
   }
 })();
 
-/* muncul saat di-scroll: hanya untuk elemen di bawah layar pertama */
+/* muncul saat di-scroll: kartu menyebar dari tumpukan miring (3D), judul naik pelan */
 (() => {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
-  const vh = innerHeight;
-  const els = $$(".reveal").filter(el => el.getBoundingClientRect().top > vh * .9);
-  els.forEach(el => el.classList.add("pre"));
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.remove("pre"); io.unobserve(e.target); }
-  }), {rootMargin:"0px 0px -8% 0px"});
-  els.forEach(el => io.observe(el));
+  if (tenang || !("IntersectionObserver" in window) || !Element.prototype.animate) return;
+  const DEK = ".steps,.grid-produk,.r-daftar,.rv-grid,.info-grid,.tip-grid,.loc-grid", nanti = new Map();
+  const daftar = (el, cara) => { if (!nanti.has(el) && el.getBoundingClientRect().top > innerHeight * .9) { nanti.set(el, cara); el.classList.add("pre"); io.observe(el); } };
+  const tampil = els => els.forEach((el, i) => {
+    const cara = nanti.get(el); if (!cara) return; nanti.delete(el); io.unobserve(el); el.classList.remove("pre");
+    const r = el.getBoundingClientRect(); if (r.top > innerHeight || r.bottom < 0) return;
+    let dari = "translateY(36px) scale(.98)";
+    if (cara === "dek") {
+      const g = el.parentElement.getBoundingClientRect(), lebar = g.width > r.width * 1.5, dx = (g.left + g.width / 2 - r.left - r.width / 2) * .7;
+      dari = `perspective(1400px) translate(${dx.toFixed(0)}px,${lebar ? 80 : 46}px) rotateX(${lebar ? 40 : 24}deg) rotateZ(${lebar ? -10 : -2}deg) scale(${lebar ? .78 : .93})`;
+    }
+    el.animate([{opacity:0, transform:dari}, {opacity:1, transform:"none"}], {duration: cara === "dek" ? 900 : 700, delay: Math.min(i, 6) * 80, easing:"cubic-bezier(.2,.8,.2,1)", fill:"backwards"});
+  });
+  const io = new IntersectionObserver(es => tampil(es.filter(e => e.isIntersecting).map(e => e.target)), {rootMargin:"0px 0px -7% 0px"});
+  $$(DEK).forEach(g => { g.classList.remove("reveal"); [...g.children].forEach(c => daftar(c, "dek")); });
+  $$(".reveal").forEach(el => daftar(el, "satu"));
+  const semua = () => tampil([...nanti.keys()]);
+  // gulir cepat atau lompat lewat tautan: yang sudah terlewati tidak boleh tertinggal tersembunyi
+  let jeda = 0; addEventListener("scroll", () => { clearTimeout(jeda); jeda = setTimeout(() => tampil([...nanti.keys()].filter(el => el.getBoundingClientRect().top < innerHeight * .93)), 90); }, {passive:true});
+  addEventListener("beforeprint", semua);
+  document.addEventListener("focusin", e => { const w = e.target.closest && e.target.closest(".pre"); if (w) tampil([w]); });
+})();
+
+/* kartu 3D: miring mengikuti kursor, isi kartu terangkat */
+(() => {
+  if (tenang || !matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+  const PILIH = ".step,.grid-produk>*,.info-grid>*,.tip-grid>*,.rv-grid>*,.r-panel";
+  let kini = null;
+  const lepas = () => { if (kini) { kini.classList.remove("miring"); kini.style.removeProperty("--rx"); kini.style.removeProperty("--ry"); kini = null; } };
+  document.addEventListener("pointermove", e => {
+    const k = e.target.closest && e.target.closest(PILIH); if (k !== kini) lepas(); if (!k) return;
+    kini = k; const r = k.getBoundingClientRect(), m = Math.min(7, 2600 / r.width); k.classList.add("miring");
+    k.style.setProperty("--ry", (((e.clientX - r.left) / r.width - .5) * m).toFixed(2) + "deg"); k.style.setProperty("--rx", ((.5 - (e.clientY - r.top) / r.height) * m).toFixed(2) + "deg");
+  }, {passive:true});
+  document.addEventListener("pointerleave", lepas);
 })();
 
 /* progres scroll dan transisi halaman */
@@ -350,7 +377,7 @@ async function ambilUlasan(){
   const ukur = () => { const h = document.documentElement.scrollHeight - innerHeight; bar.style.setProperty("--p", h > 0 ? scrollY / h : 0); };
   addEventListener("scroll", ukur, {passive:true}); addEventListener("resize", ukur); ukur();
 
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (tenang || "onpagereveal" in window) return; // peramban baru memakai transisi morph dari style.css
   document.addEventListener("click", e => {
     const a = e.target.closest("a[href]");
     if (!a || a.target || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -362,21 +389,48 @@ async function ambilUlasan(){
   addEventListener("pageshow", () => document.body.classList.remove("keluar"));
 })();
 
-/* beranda: mika miring lalu tegak saat digulir (layar lebar) */
+/* beranda: kue tori utuh yang terbuka lapis demi lapis saat digulir */
 (() => {
   const l = $(".langit"); if (!l || tenang) return;
-  const f = () => {
-    const jarak = l.offsetHeight - innerHeight;
-    l.style.setProperty("--p", jarak > 40 ? Math.max(0, Math.min(1, scrollY / jarak)).toFixed(4) : 0);
+  const pg = $(".panggung"), meja = $(".meja"), cv = $("#tori3d"), ctx = cv.getContext("2d"), hp = matchMedia("(max-width:900px)").matches;
+  const N = hp ? 24 : 48, S = hp ? 560 : 800, dir = hp ? "tori/m/" : "tori/", g = [];
+  cv.width = cv.height = S;
+  let target = 0, kini = 0, raf = 0, terakhir = -1, mulai = false;
+  const bingkai = i => { for (let d = 0; d < N; d++) { if (g[i - d]) return i - d; if (g[i + d]) return i + d; } return -1; };
+  const gambarkan = () => {
+    const q = Math.min(1, Math.max(0, (kini - .08) / .6)), i = bingkai(Math.round(q * (N - 1)));
+    if (i >= 0 && i !== terakhir) { ctx.clearRect(0, 0, S, S); ctx.drawImage(g[i], 0, 0, S, S); terakhir = i; cv.parentElement.classList.add("hidup"); }
+    l.style.setProperty("--p", kini.toFixed(4)); l.style.setProperty("--q", q.toFixed(4));
   };
-  addEventListener("scroll", f, {passive:true}); addEventListener("resize", f); f();
+  const langkah = () => { kini += (target - kini) * .16; if (Math.abs(target - kini) < .0008) kini = target; gambarkan(); raf = kini === target ? 0 : requestAnimationFrame(langkah); };
+  const muat = () => {
+    if (mulai) return; mulai = true;
+    const urut = []; for (const s of [8, 4, 2, 1]) for (let i = 0; i < N; i += s) if (!urut.includes(i)) urut.push(i); urut.splice(1, 0, N - 1);
+    let k = 0; const berikut = () => { const i = urut[k++]; if (i === undefined) return; if (g[i]) return berikut(); const m = new Image(); m.onload = () => { (m.decode ? m.decode() : Promise.resolve()).catch(() => {}).then(() => { g[i] = m; terakhir = -1; if (!raf) gambarkan(); berikut(); }); }; m.onerror = berikut; m.src = dir + String(i).padStart(2, "0") + ".webp"; };
+    for (let n = 0; n < 4; n++) berikut();
+  };
+  const ukur = () => {
+    const t = pg.offsetHeight, v = innerHeight; l.style.setProperty("--st", Math.min(0, v - t) + "px");
+    // di HP, kue naik ke tengah layar setelah tulisan pudar
+    l.style.setProperty("--dy", (hp ? t - v + 126 + Math.max(0, (v - meja.offsetHeight * .8 - 410) * .3) - meja.offsetTop - meja.offsetHeight * .1 : 0).toFixed(0) + "px"); baca();
+  };
+  const baca = () => { const st = Math.max(0, pg.offsetHeight - innerHeight), jarak = l.offsetHeight - pg.offsetHeight; target = jarak > 40 ? Math.max(0, Math.min(1, (scrollY - st) / jarak)) : 0; if (scrollY > 4) muat(); if (!raf) raf = requestAnimationFrame(langkah); };
+  addEventListener("scroll", baca, {passive:true}); addEventListener("resize", ukur); ukur();
+  addEventListener("load", () => { ukur(); if (!(navigator.connection && navigator.connection.saveData)) setTimeout(muat, 600); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ukur);
+  if (matchMedia("(hover:hover)").matches) pg.addEventListener("pointermove", e => { pg.style.setProperty("--mx", (e.clientX / innerWidth * 2 - 1).toFixed(3)); pg.style.setProperty("--my", (e.clientY / innerHeight * 2 - 1).toFixed(3)); }, {passive:true});
 })();
 
 /* pilihan rasa */
 (() => {
   const t = $$(".r-pilih"), s = $$(".r-isi"); if (!t.length) return;
   t.forEach((b, i) => b.addEventListener("click", () => {
-    t.forEach((x, k) => { x.classList.toggle("on", k === i); x.setAttribute("aria-pressed", k === i); });
-    s.forEach((x, k) => x.classList.toggle("on", k === i));
+    const ganti = () => {
+      t.forEach((x, k) => { x.classList.toggle("on", k === i); x.setAttribute("aria-pressed", k === i); });
+      s.forEach((x, k) => x.classList.toggle("on", k === i));
+    };
+    if (!document.startViewTransition || tenang) return ganti();
+    const akar = document.documentElement; akar.classList.add("vt-rasa"); // hanya panel gambar yang berubah bentuk
+    document.startViewTransition(ganti).finished.finally(() => akar.classList.remove("vt-rasa"));
   }));
 })();
