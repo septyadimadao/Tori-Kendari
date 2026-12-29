@@ -35,3 +35,7 @@ Kotak pesanan (tombol kanan bawah) ada di semua halaman dan isinya tetap terbawa
 3. Buka **Settings → Pages**. Pada *Source* pilih **Deploy from a branch**, branch **main**, folder **/ (root)**, lalu **Save**.
 4. Tunggu 1–2 menit. Website tampil di `https://<username>.github.io/tori-kendari/`.
 5. Untuk domain sendiri (misalnya `depatori.com`), isi kolom **Custom domain** di halaman yang sama.
+
+## Tema Natal
+
+`natal.js` memasang hiasan Natal 3D sampai 31 Desember 2026 pukul 23.59 WITA. Mulai 1 Januari 2027 website kembali biasa tanpa perlu diubah. Untuk tahun berikutnya, ganti tanggal `MULAI` dan `AKHIR` di berkas itu.
