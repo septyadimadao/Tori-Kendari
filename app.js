@@ -167,9 +167,9 @@ function renderMenu(){
   if (!$("#grid")) return;
   $("#grid").innerHTML = MENU.map((m, i) =>
     '<article class="item" style="animation-delay:' + i * 60 + 'ms">' +
-      '<div class="item-art">' + (m.badge ? '<span class="badge">' + esc(m.badge) + "</span>" : "") +
+      '<div class="item-art">' +
       gambar(m) + "</div>" +
-      '<div class="item-body"><h3>' + esc(m.nama) + "</h3>" +
+      '<div class="item-body">' + (m.badge ? '<span class="badge">' + esc(m.badge) + "</span>" : "") + "<h3>" + esc(m.nama) + "</h3>" +
       '<p class="price">' + rp(m.harga) + (m.hemat ? ' <span class="hemat">' + esc(m.hemat) + "</span>" : "") + "</p>" +
       '<p class="banding">' + "per kemasan " + esc(m.unit.replace("/ ", "")) + "</p>" +
       '<div data-ctl="' + m.id + '"></div>' +

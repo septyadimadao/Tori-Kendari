@@ -39,7 +39,3 @@ Kotak pesanan (tombol kanan bawah) ada di semua halaman dan isinya tetap terbawa
 ## Kue tori 3D di beranda
 
 Folder `tori/` berisi bingkai animasi kue yang terbuka saat digulir (48 bingkai, dan 24 bingkai kecil di `tori/m/` untuk HP). Diputar oleh `app.js`.
-
-## Tema Natal
-
-`natal.js` memasang hiasan Natal 3D sampai 31 Desember 2026 pukul 23.59 WITA. Mulai 1 Januari 2027 website kembali biasa tanpa perlu diubah. Untuk tahun berikutnya, ganti tanggal `MULAI` dan `AKHIR` di berkas itu.
