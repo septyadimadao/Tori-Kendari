@@ -119,6 +119,7 @@ function hitung(awal) {
     ongkir: j(o => total(o) - kue(o) + ongkirToko(o)), lain: keluar.filter(x => x.tgl.startsWith(awal)).reduce((s, x) => s + x.jumlah, 0) };
   h.untung = h.masuk - h.modal - h.ongkir - h.lain; return h;
 }
+const JENIS = { ongkir: "Ongkir tambahan", bensin: "Bensin", kemasan: "Plastik / kemasan", iklan: "Iklan", lain: "Lainnya" }, jenis = x => JENIS[x.jenis] ? x.jenis : "lain", namaKeluar = x => jenis(x) === "lain" ? x.ket : (x.jenis === "ongkir" ? "Ongkir" : JENIS[x.jenis]) + (x.ket ? ": " + x.ket : "");
 const untungTeks = h => h.kurang ? "–" : rpm(h.untung), warna = h => h.kurang || !h.untung ? "" : h.untung < 0 ? "minus" : "plus";
 const namaMasa = m => m.length === 10 ? tglTeks(m, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : m.length === 7 ? tglTeks(m + "-01", { month: "long", year: "numeric" }) : m;
 const lingkup = () => per === "hari" ? titik.slice(0, 7) : per === "bulan" ? titik.slice(0, 4) : "";
@@ -131,13 +132,13 @@ function gambarUang() {
   $("#tiga").innerHTML = [["Hari ini", kini], ["Bulan ini", kini.slice(0, 7)], ["Tahun ini", kini.slice(0, 4)]].map(([n, m]) => { const x = hitung(m); return "<div><span>" + n + "</span><b>" + rp(x.masuk) + '</b><small>' + x.n + ' pesanan · untung <span class="' + warna(x) + '">' + untungTeks(x) + "</span></small></div>"; }).join("");
   $("#geser").hidden = per === "tahun"; $("#masa").textContent = l ? namaMasa(l) : ""; $("#lanjut").disabled = l >= kini.slice(0, l.length);
   $("#kolom").textContent = { hari: "Tanggal", bulan: "Bulan", tahun: "Tahun" }[per];
-  $("#hasil").innerHTML = [["Pemasukan", rp(h.masuk)], ["Modal kue", h.kurang ? "belum diisi" : rpm(-h.modal)], ["Ongkos kirim", rpm(-h.ongkir)], ["Pengeluaran lain", rpm(-h.lain)]].map(([n, v]) => "<div><dt>" + n + "</dt><dd>" + v + "</dd></div>").join("") +
+  $("#hasil").innerHTML = [["Pemasukan", rp(h.masuk)], ["Modal kue", h.kurang ? "belum diisi" : rpm(-h.modal)], ["Ongkir di pesanan", rpm(-h.ongkir)], ...(h.lain ? Object.keys(JENIS).map(j => [j === "lain" ? "Pengeluaran lainnya" : JENIS[j], keluar.filter(x => jenis(x) === j && x.tgl.startsWith(l)).reduce((s, x) => s + x.jumlah, 0)]).filter(x => x[1]).map(([n, v]) => [n, rpm(-v)]) : [["Pengeluaran lain", rp(0)]])].map(([n, v]) => "<div><dt>" + n + "</dt><dd>" + v + "</dd></div>").join("") +
     '<div class="akhir"><dt>Untung bersih</dt><dd class="' + warna(h) + '">' + untungTeks(h) + "</dd></div>";
   $("#infoUang").textContent = (h.kurang ? "Isi harga modal dulu di halaman Pesanan supaya untungnya terhitung. " : "") + (jual ? "Terjual " + jual + " (" + kgTeks(kg(h)) + ") dari " + h.n + " pesanan." : "");
   $("#lap").innerHTML = b.map(([m, x]) => "<tr><th scope=\"row\">" + (per === "hari" ? namaMasa(m) : '<button type="button" class="polos" data-masa="' + m + '">' + namaMasa(m) + "</button>") + "<small>" + x.n + " pesanan" + (x.lain ? ", keluar " + rp(x.lain) : "") + "</small></th><td>" + rp(x.masuk) + '</td><td class="' + warna(x) + '">' + untungTeks(x) + "</td></tr>").join("") || '<tr><td colspan="3" class="kosong">Belum ada uang masuk atau keluar.</td></tr>';
   $("#unduhUang").hidden = !b.length;
   const k = keluar.filter(x => x.tgl.startsWith(l)).sort((a, c) => a.tgl < c.tgl ? 1 : a.tgl > c.tgl ? -1 : c.t - a.t);
-  $("#daftarKeluar").innerHTML = k.map(x => '<li data-id="' + x.id + '"><span>' + esc(x.ket) + "<small>" + tglTeks(x.tgl, { day: "numeric", month: "long", year: "numeric" }) + "</small></span><b>" + rp(x.jumlah) + '</b><button type="button" class="hapus" aria-label="Hapus ' + esc(x.ket) + '">Hapus</button></li>').join("") || '<li class="kosong">Belum ada pengeluaran lain.</li>';
+  $("#daftarKeluar").innerHTML = k.map(x => '<li data-id="' + x.id + '"><span>' + esc(namaKeluar(x)) + "<small>" + tglTeks(x.tgl, { day: "numeric", month: "long", year: "numeric" }) + "</small></span><b>" + rp(x.jumlah) + '</b><button type="button" class="hapus" aria-label="Hapus ' + esc(namaKeluar(x)) + '">Hapus</button></li>').join("") || '<li class="kosong">Belum ada pengeluaran lain.</li>';
 }
 const tekan = (n, v) => document.querySelectorAll("[data-" + n + "]").forEach(x => x.setAttribute("aria-pressed", x.dataset[n] === v));
 const pilihPer = v => { per = v; tekan("per", v); gambarUang(); };
@@ -148,20 +149,26 @@ $("#mundur").addEventListener("click", () => geser(-1)); $("#lanjut").addEventLi
 $("#lap").addEventListener("click", e => { const b = e.target.closest("[data-masa]"); if (!b) return; titik = (b.dataset.masa + "-01-01").slice(0, 10); pilihPer(per === "tahun" ? "bulan" : "hari"); });
 $("#unduhUang").addEventListener("click", () => {
   const r = (n, h) => [n, h.n, h.q500, h.q1kg, h.masuk, h.kurang ? "" : h.modal, h.ongkir, h.lain, h.kurang ? "" : h.untung];
-  unduhCsv([[$("#kolom").textContent, "Pesanan", "Mika 500 g", "Mika 1 kg", "Pemasukan", "Modal kue", "Ongkos kirim", "Pengeluaran lain", "Untung bersih"], ...barisUang().reverse().map(([m, h]) => r(m, h)), r("Total", hitung(lingkup()))], "keuangan-tori-" + (lingkup() || "semua"));
+  unduhCsv([[$("#kolom").textContent, "Pesanan", "Mika 500 g", "Mika 1 kg", "Pemasukan", "Modal kue", "Ongkos kirim", "Pengeluaran lain", "Untung bersih"], ...barisUang().reverse().map(([m, h]) => r(m, h)), r("Total", hitung(lingkup())),
+    [], ["Tanggal", "Jenis pengeluaran", "Keterangan", "Jumlah"], ...keluar.filter(x => x.tgl.startsWith(lingkup())).sort((a, b) => a.tgl < b.tgl ? -1 : 1).map(x => [x.tgl, x.jenis === "ongkir" ? "Ongkir" : JENIS[jenis(x)], x.ket, x.jumlah])], "keuangan-tori-" + (lingkup() || "semua"));
 });
 const FK = $("#fKeluar").elements;
-$("#tambahKeluar").addEventListener("click", () => { $("#fKeluar").reset(); FK.tgl.value = FK.tgl.max = hariKe(0); $("#salahKeluar").textContent = ""; $("#lembarKeluar").showModal(); });
+function segarKeluar() {
+  $("#infoJenis").textContent = FK.jenis.value === "ongkir" ? "Untuk ongkir yang belum diisi di pesanan, misalnya ongkir dari pemasok. Kalau sudah diisi di pesanan, jangan dicatat lagi supaya tidak terpotong dua kali." : "";
+  $("#iKet").hidden = FK.jenis.value === "lain";
+}
+$("#fKeluar").addEventListener("change", segarKeluar);
+$("#tambahKeluar").addEventListener("click", () => { $("#fKeluar").reset(); segarKeluar(); FK.tgl.value = FK.tgl.max = hariKe(0); $("#salahKeluar").textContent = ""; $("#lembarKeluar").showModal(); });
 $("#tutupKeluar").addEventListener("click", () => $("#lembarKeluar").close());
 $("#fKeluar").addEventListener("submit", async e => {
   e.preventDefault(); const b = $("#fKeluar .utama"); if (b.disabled) return; b.disabled = true; $("#salahKeluar").textContent = "";
-  try { keluar.unshift(await minta({ aksi: "catatKeluar", pengeluaran: { ket: FK.ket.value, jumlah: angka(FK.jumlah.value), tgl: FK.tgl.value } })); gambar(); $("#lembarKeluar").close(); }
+  try { keluar.unshift(await minta({ aksi: "catatKeluar", pengeluaran: { jenis: FK.jenis.value, ket: FK.ket.value, jumlah: angka(FK.jumlah.value), tgl: FK.tgl.value } })); gambar(); $("#lembarKeluar").close(); }
   catch (x) { $("#salahKeluar").textContent = x.message; }
   b.disabled = false;
 });
 $("#daftarKeluar").addEventListener("click", async e => {
   const b = e.target.closest(".hapus"); if (!b) return; const x = keluar.find(k => k.id === b.closest("li").dataset.id);
-  if (!confirm("Hapus pengeluaran " + x.ket + " (" + rp(x.jumlah) + ")?")) return;
+  if (!confirm("Hapus pengeluaran " + namaKeluar(x) + " (" + rp(x.jumlah) + ")?")) return;
   b.disabled = true; $("#salahPapan").textContent = "";
   try { await minta({ aksi: "hapusKeluar", id: x.id }); keluar = keluar.filter(k => k !== x); gambar(); } catch (y) { b.disabled = false; if (y.kode === 401) layar(false); else { $("#salahPapan").textContent = y.message; $("#salahPapan").scrollIntoView({ block: "center" }); } }
 });

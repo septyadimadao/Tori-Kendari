@@ -61,7 +61,7 @@
     <table class="lap"><thead><tr><th scope="col" id="kolom">Tanggal</th><th scope="col">Pemasukan</th><th scope="col">Untung</th></tr></thead><tbody id="lap"></tbody></table>
     <button type="button" class="polos" id="unduhUang">Unduh laporan ini untuk Excel</button>
     <div class="baris judulKeluar"><h2>Pengeluaran lain</h2><button type="button" class="kedua" id="tambahKeluar" aria-label="Catat pengeluaran">+ Tambah</button></div>
-    <p class="info">Bensin, plastik, iklan, dan lainnya. Modal kue dan ongkir sudah terhitung otomatis dari pesanan.</p>
+    <p class="info">Ongkir, bensin, plastik, iklan, dan lainnya. Modal kue dan ongkir yang sudah diisi di pesanan terhitung otomatis.</p>
     <ul class="keluar" id="daftarKeluar"></ul>
   </section>
 </main>
@@ -116,7 +116,9 @@
 <dialog id="lembarKeluar" aria-labelledby="judulKeluar">
   <form id="fKeluar" novalidate>
     <div class="kepala"><h2 id="judulKeluar">Catat pengeluaran</h2><button type="button" class="polos" id="tutupKeluar">Tutup</button></div>
-    <label>Untuk apa<input name="ket" maxlength="80" autocomplete="off" placeholder="Contoh: bensin antar pesanan"></label>
+    <fieldset class="jenis"><legend>Jenis</legend><label><input type="radio" name="jenis" value="ongkir" checked>Ongkir</label><label><input type="radio" name="jenis" value="bensin">Bensin</label><label><input type="radio" name="jenis" value="kemasan">Plastik / kemasan</label><label><input type="radio" name="jenis" value="iklan">Iklan</label><label><input type="radio" name="jenis" value="lain">Lainnya</label></fieldset>
+    <p class="info" id="infoJenis"></p>
+    <label id="wKet">Keterangan <i id="iKet">boleh kosong</i><input name="ket" maxlength="80" autocomplete="off"></label>
     <div class="dua"><label>Jumlah (Rp)<input name="jumlah" inputmode="numeric" autocomplete="off"></label><label>Tanggal<input name="tgl" type="date"></label></div>
     <p class="salah" id="salahKeluar" role="alert"></p>
     <button class="utama" type="submit">Simpan pengeluaran</button>

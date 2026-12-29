@@ -10,6 +10,7 @@ import { get, put } from "@vercel/blob";
 const BERKAS = "pesanan.json", BERKAS_MODAL = "modal.json", BERKAS_KELUAR = "pengeluaran.json";
 const HARGA = { q500: 50000, q1kg: 95000 };
 const STATUS = ["baru", "dibuat", "diantar", "selesai", "batal"];
+const JENIS = ["ongkir", "bensin", "kemasan", "iklan", "lain"]; // jenis pengeluaran
 const LAMA_MASUK = 30 * 86400; // detik
 const KUE = "tori_admin";
 
@@ -153,8 +154,8 @@ export async function POST(request) {
       return json({ modal });
     }
     if (b.aksi === "catatKeluar") {
-      const p = b.pengeluaran || {}, o = { id: randomUUID().slice(0, 8), t: Date.now(), tgl: String(p.tgl ?? ""), ket: rapikan(p.ket, 80), jumlah: bulat(p.jumlah, 100000000) };
-      if (!o.ket) return tolak("Isi untuk apa pengeluarannya.", 400);
+      const p = b.pengeluaran || {}, o = { id: randomUUID().slice(0, 8), t: Date.now(), tgl: String(p.tgl ?? ""), jenis: JENIS.includes(p.jenis) ? p.jenis : "lain", ket: rapikan(p.ket, 80), jumlah: bulat(p.jumlah, 100000000) };
+      if (!o.ket && o.jenis === "lain") return tolak("Isi untuk apa pengeluarannya.", 400);
       if (!o.jumlah) return tolak("Isi jumlah uangnya.", 400);
       if (!tanggalBenar(o.tgl) || o.tgl > hariIni()) return tolak("Pilih tanggal hari ini atau sebelumnya.", 400);
       await tulis(d => [o, ...d], BERKAS_KELUAR);
