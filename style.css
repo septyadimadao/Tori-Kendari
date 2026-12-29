@@ -399,6 +399,7 @@ body.cart-open .drawer{transform:none;visibility:visible}
 .feat,.info-sec .info,.tips .tip,.rv-sum,.rv-card{background:linear-gradient(#fff,#FFF6E8);border:0;box-shadow:inset 0 -5px 0 #F3DDBB,0 1px 0 #fff,0 26px 44px -28px rgba(60,20,8,.65)}
 .page-first :is(.feat,.rv-sum){--card:#fff;--ink:#2B110A;--muted:#6F4C3C;--judul:#2B110A;--bg-2:#FBF2E2;--line:rgba(94,26,13,.14);color:var(--ink)}
 .feat h3{color:var(--judul)}
+.feat{justify-items:center;text-align:center}.feat p{text-wrap:balance}
 .info{grid-template-columns:auto 1fr;column-gap:22px;align-items:center}.info .k3{grid-row:1/3;width:168px;height:168px}.info-no{align-self:end}.info p{align-self:start}
 .praktek{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(20px,4vw,56px);align-items:center}
 .praktek .tip-grid{grid-template-columns:1fr}
