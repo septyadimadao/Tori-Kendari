@@ -238,10 +238,18 @@ async function ambilUlasan(){
   return saya && Date.now() - saya.t < 5400000 && !daftar.some(u => u.id === saya.id) ? [saya, ...daftar] : daftar;
 }
 
-/* beranda: tiga ulasan terbaru */
+/* beranda: semua ulasan, digeser ke samping */
 (() => {
   const s = $("#ulasanBeranda"); if (!s) return;
-  ambilUlasan().then(d => { if (d.length) { $("#rvBeranda").innerHTML = d.slice(0, 3).map(kartuUlasan).join(""); s.hidden = false; } }).catch(() => {});
+  const g = $("#rvBeranda"), p = $("#rvPanah"), [kiri, kanan] = p.querySelectorAll("button");
+  const cek = () => { const sisa = g.scrollWidth - g.clientWidth; p.hidden = sisa < 4; kiri.disabled = g.scrollLeft < 4; kanan.disabled = g.scrollLeft > sisa - 4; };
+  const geser = arah => {
+    const k = g.children, langkah = k.length > 1 ? k[1].offsetLeft - k[0].offsetLeft : g.clientWidth;
+    g.scrollBy({left: arah * langkah * Math.max(1, Math.floor(g.clientWidth / langkah)), behavior: tenang ? "auto" : "smooth"});
+  };
+  kiri.addEventListener("click", () => geser(-1)); kanan.addEventListener("click", () => geser(1));
+  g.addEventListener("scroll", cek, {passive:true}); addEventListener("resize", cek);
+  ambilUlasan().then(d => { if (d.length) { g.innerHTML = d.map(kartuUlasan).join(""); s.hidden = false; cek(); } }).catch(() => {});
 })();
 
 /* halaman ulasan */
@@ -463,7 +471,7 @@ async function ambilUlasan(){
   const u = new URL(location.href), dari = (u.searchParams.get("dari") || u.searchParams.get("utm_source") || "").toLowerCase();
   if (u.searchParams.has("dari")) { u.searchParams.delete("dari"); history.replaceState(history.state, "", u); }
   if (!hal || navigator.webdriver || !navigator.sendBeacon || store.get("tori_pemilik")) return;
-  const cari = s => (s.match(/instagram|whatsapp|facebook|tiktok|google|poster/) || [])[0], ua = navigator.userAgent;
+  const cari = s => (s.match(/instagram|whatsapp|facebook|tiktok|google|poster|kemasan/) || [])[0], ua = navigator.userAgent;
   const asal = () => {
     if (dari) return {ig:"instagram", wa:"whatsapp", fb:"facebook"}[dari] || cari(dari) || "lain";
     if (/instagram/i.test(ua)) return "instagram"; if (/FBAN|FBAV/.test(ua)) return "facebook"; if (/tiktok|musical_ly|bytedance/i.test(ua)) return "tiktok";

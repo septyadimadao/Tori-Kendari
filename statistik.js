@@ -1,6 +1,6 @@
 "use strict";
 /* Statistik: kunjungan website dan keuangan. Memakai fungsi dari catat.js. */
-const ASAL = { instagram: "Instagram", whatsapp: "WhatsApp", facebook: "Facebook", tiktok: "TikTok", google: "Google", poster: "Poster / QR", langsung: "Langsung / tidak terbaca", lain: "Website lain" };
+const ASAL = { instagram: "Instagram", whatsapp: "WhatsApp", facebook: "Facebook", tiktok: "TikTok", google: "Google", poster: "Poster / QR", kemasan: "Stiker kemasan", langsung: "Langsung / tidak terbaca", lain: "Website lain" };
 const HAL = { beranda: "Beranda", produk: "Produk", tentang: "Tentang", ulasan: "Ulasan", kontak: "Kontak" }, ALAT = { hp: "HP", tablet: "Tablet", komputer: "Komputer" };
 let KJ = null, rentang = 30, banyak = 15, dimuatPada = 0;
 const angkaTeks = n => n.toLocaleString("id-ID"), persen = (a, b) => b ? Math.round(a / b * 100) + "%" : "0%";
@@ -65,7 +65,7 @@ async function bukaStat() {
 function kosongkanStat() { KJ = null; dimuatPada = 0; banyak = 15; document.querySelectorAll("#vStat .grf,#vStat .palang,#riwayat,#kotakStat,#kotakUang").forEach(x => x.innerHTML = ""); }
 document.querySelectorAll("[data-rentang]").forEach(b => b.addEventListener("click", () => { rentang = Number(b.dataset.rentang); tekan("rentang", b.dataset.rentang); gambarStat(); }));
 $("#lebih").addEventListener("click", () => { banyak += 30; gambarRiwayat(); });
-$("#taut").innerHTML = [["Status dan chat WhatsApp", "wa"], ["Bio dan story Instagram", "ig"], ["Facebook", "fb"], ["TikTok", "tiktok"], ["Poster dan QR", "poster"]].map(([n, k]) => { const u = location.origin + "/?dari=" + k; return "<li><div><b>" + n + "</b><small>" + u + '</small></div><button type="button" class="kedua" data-salin="' + u + '" aria-label="Salin tautan ' + n + '">Salin</button></li>'; }).join("");
+$("#taut").innerHTML = [["Status dan chat WhatsApp", "wa"], ["Bio dan story Instagram", "ig"], ["Facebook", "fb"], ["TikTok", "tiktok"], ["Poster dan QR", "poster"], ["Stiker kemasan mika", "kemasan"]].map(([n, k]) => { const u = location.origin + "/?dari=" + k; return "<li><div><b>" + n + "</b><small>" + u + '</small></div><button type="button" class="kedua" data-salin="' + u + '" aria-label="Salin tautan ' + n + '">Salin</button></li>'; }).join("");
 $("#taut").addEventListener("click", async e => { const b = e.target.closest("[data-salin]"); if (!b) return; try { await navigator.clipboard.writeText(b.dataset.salin); b.textContent = "Tersalin"; } catch { b.textContent = "Gagal"; } setTimeout(() => b.textContent = "Salin", 1800); });
 $("#unduhStat").addEventListener("click", () => {
   const M = masaStat(), h = hitungKunjungan(M), u = v => ({ v, g: 3 }), per = rentang === 12 ? "Bulan" : "Tanggal", kep = x => [[{ v: "Tori Kendari · " + x, g: 1 }], [{ v: $("#masaStat").textContent, g: 7 }], [{ v: "Dicetak " + dicetak(), g: 7 }], []];

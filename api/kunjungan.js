@@ -11,7 +11,7 @@ export const BERKAS_KUNJUNGAN = "kunjungan.json";
 const MAKS_BULAN = 1200, MAKS_HARI = 50, KUMPUL = 10;
 const satuan = bulanIni => bulanIni > 900 ? 5 : 35; // sesudah sekian kali simpan sehari, simpan per 10 kunjungan
 const RIWAYAT = 300;
-const ASAL = ["instagram", "whatsapp", "facebook", "tiktok", "google", "poster", "langsung", "lain"];
+const ASAL = ["instagram", "whatsapp", "facebook", "tiktok", "google", "poster", "kemasan", "langsung", "lain"];
 const HALAMAN = ["beranda", "produk", "tentang", "ulasan", "kontak"], ALAT = ["hp", "tablet", "komputer"];
 
 const wita = t => new Date(t + 8 * 3600e3).toISOString();
