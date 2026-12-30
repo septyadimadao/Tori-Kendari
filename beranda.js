@@ -1,27 +1,34 @@
-/* pembuka beranda: menembus awan Tugu MTQ, lalu logo terbang ke menu */
+/* pembuka beranda: menembus awan Tugu MTQ, lalu logo berpindah dari tengah ke ujung menu */
 (() => {
   const s = $("#pembuka"); if (!s) return;
   const akar = document.documentElement, layar = $(".buka-layar"), logo = $(".bk-logo"), tanda = $(".top .brand-mark");
-  const kabur = v => v < 0 ? 0 : v > 1 ? 1 : v, halus = v => (v = kabur(v)) * v * (3 - 2 * v);
-  let kini = 0, raf = 0;
+  const kabur = v => v < 0 ? 0 : v > 1 ? 1 : v, halus = v => (v = kabur(v)) * v * (3 - 2 * v), lembut = v => v * v * v * (v * (v * 6 - 15) + 10);
+  let kini = 0, raf = 0, lalu = 0, muncul = 0, pindah = 0; // muncul dan pindah berjalan menurut waktu, jadi logo tidak pernah berhenti di tengah jalan
   const pasang = () => {
-    const o = kini, w = layar.clientWidth, h = layar.clientHeight, b = logo.offsetWidth;
+    const o = kini;
     layar.style.setProperty("--o", o.toFixed(4));
-    layar.style.setProperty("--g", halus((o - .04) / .5).toFixed(4));   // gerbang huruf membuka
+    layar.style.setProperty("--g", halus((o - .02) / .3).toFixed(4));   // gerbang huruf membuka
     layar.style.setProperty("--n", (halus((o - .12) / .38) + kabur((o - .5) / .5) * .9).toFixed(4));    // awan naik menutup layar
-    // logo: muncul dari awan, membesar, lalu masuk ke tempat logo di menu
-    const m = halus((o - .16) / .24), t = halus((o - .48) / .3), r = tanda.getBoundingClientRect(), skala = r.width / b;
-    const x = (r.left + r.width / 2 - w / 2) * t, y = (h * .1) * (1 - m) + (r.top + r.height / 2 - h * .46) * t;
-    logo.style.opacity = kabur((o - .16) / .1);
-    logo.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${((.35 + .65 * m) * (1 - t) + skala * t).toFixed(4)})`;
-    akar.classList.toggle("di-buka", o < .78); akar.classList.toggle("bening", o < .36);
-    logo.style.visibility = o < .78 && o > .16 ? "visible" : "hidden";
+    const w = layar.clientWidth, h = layar.clientHeight, m = lembut(muncul), t = lembut(pindah), r = tanda.getBoundingClientRect(), tiba = pindah === 1;
+    const x = (r.left + r.width / 2 - w / 2) * t, y = h * .06 * (1 - m) + (r.top + r.height / 2 - h * .46) * t, skala = (.6 + .4 * m) * Math.pow(r.width / logo.offsetWidth, t);
+    logo.style.transform = `translate3d(-50%,-50%,0) translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${skala.toFixed(5)})`;
+    // logo menu yang sama persis sudah ada di bawahnya sebelum logo terbang memudar
+    logo.style.transition = tiba ? "opacity .3s .12s" : "none"; logo.style.opacity = tiba ? 0 : m;
+    akar.classList.toggle("logo-terbang", !tiba); akar.classList.toggle("di-buka", pindah < .8); akar.classList.toggle("bening", pindah === 0);
   };
   const target = () => tenang ? (scrollY > innerHeight * .6 ? 1 : 0) : kabur(scrollY / Math.max(1, s.offsetHeight - layar.offsetHeight));
-  const maju = () => { const t = target(); kini += (t - kini) * .2; if (Math.abs(t - kini) < .0008) kini = t; pasang(); raf = kini === t ? 0 : requestAnimationFrame(maju); };
-  const baca = () => { if (!raf) raf = requestAnimationFrame(maju); };
+  const arah = () => [kini > .2 || pindah > 0 ? 1 : 0, kini > .46 && muncul > .7 ? 1 : 0];
+  const menuju = (v, ke, d) => v < ke ? Math.min(ke, v + d) : Math.max(ke, v - d);
+  const maju = n => {
+    const dt = Math.min(34, n - lalu || 16); lalu = n;
+    const t = target(); kini += (t - kini) * (1 - Math.pow(.8, dt / 16.7)); if (Math.abs(t - kini) < .0008) kini = t;
+    pindah = menuju(pindah, arah()[1], dt / 1150); muncul = menuju(muncul, arah()[0], dt / 650); pasang();
+    const a = arah(); raf = kini === t && muncul === a[0] && pindah === a[1] ? 0 : requestAnimationFrame(maju);
+  };
+  const baca = () => { if (tenang) { kini = target(); muncul = pindah = kini; return pasang(); } if (!raf) { lalu = performance.now(); raf = requestAnimationFrame(maju); } };
   addEventListener("scroll", baca, {passive:true}); addEventListener("resize", () => { pasang(); baca(); });
-  kini = target(); pasang();
+  kini = target(); if (kini > .46) muncul = pindah = 1; pasang();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(pasang);
   if (matchMedia("(hover:hover)").matches && !tenang) layar.addEventListener("pointermove", e => { layar.style.setProperty("--mx", (e.clientX / innerWidth * 2 - 1).toFixed(3)); layar.style.setProperty("--my", (e.clientY / innerHeight * 2 - 1).toFixed(3)); }, {passive:true});
 })();
 
