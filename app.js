@@ -249,7 +249,7 @@ async function ambilUlasan(){
   };
   kiri.addEventListener("click", () => geser(-1)); kanan.addEventListener("click", () => geser(1));
   g.addEventListener("scroll", cek, {passive:true}); addEventListener("resize", cek);
-  ambilUlasan().then(d => { if (d.length) { g.innerHTML = d.map(kartuUlasan).join(""); s.hidden = false; cek(); } }).catch(() => {});
+  ambilUlasan().then(d => { if (d.length) { g.innerHTML = d.map(kartuUlasan).join(""); const r = d.reduce((a, u) => a + u.n, 0) / d.length; $("#rvRata").textContent = r.toFixed(1).replace(".", ","); $("#rvBintang").textContent = bintang(Math.round(r)); $("#rvJumlah").textContent = "Rata-rata dari " + d.length + " ulasan pembeli"; s.hidden = false; cek(); } }).catch(() => {});
 })();
 
 /* halaman ulasan */
@@ -422,7 +422,7 @@ async function ambilUlasan(){
     // di HP, kue naik ke tengah layar setelah tulisan pudar
     l.style.setProperty("--dy", (hp ? t - v + 126 + Math.max(0, (v - meja.offsetHeight * .8 - 410) * .3) - meja.offsetTop - meja.offsetHeight * .1 : 0).toFixed(0) + "px"); baca();
   };
-  const baca = () => { const st = Math.max(0, pg.offsetHeight - innerHeight), jarak = l.offsetHeight - pg.offsetHeight; target = jarak > 40 ? Math.max(0, Math.min(1, (scrollY - st) / jarak)) : 0; if (scrollY > 4) muat(); if (!raf) raf = requestAnimationFrame(langkah); };
+  const baca = () => { const st = Math.max(0, pg.offsetHeight - innerHeight), jarak = l.offsetHeight - pg.offsetHeight; target = jarak > 40 ? Math.max(0, Math.min(1, (scrollY - l.offsetTop - st) / jarak)) : 0; if (scrollY > 4) muat(); if (!raf) raf = requestAnimationFrame(langkah); };
   addEventListener("scroll", baca, {passive:true}); addEventListener("resize", ukur); ukur();
   addEventListener("load", () => { ukur(); if (!(navigator.connection && navigator.connection.saveData)) setTimeout(muat, 600); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(ukur);

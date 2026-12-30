@@ -104,6 +104,21 @@
 </header>
 
 <main>
+<section class="gerbang" id="pembuka" aria-label="Selamat datang di Tori Kendari">
+  <div class="buka-layar">
+    <div class="bk-surya" aria-hidden="true"></div>
+    <img class="bk-jauh" src="foto/pembuka/awan2.webp" srcset="foto/pembuka/awan2-k.webp 1000w, foto/pembuka/awan2.webp 1800w" sizes="(max-width:900px) 100vw, 1800px" width="1800" height="756" alt="">
+    <div class="bk-tori"><img src="foto/pembuka/to.webp" width="900" height="449" alt=""><img src="foto/pembuka/ri.webp" width="900" height="476" alt=""></div>
+    <img class="bk-tugu" src="foto/pembuka/tugu.webp" width="480" height="1609" alt="Tugu MTQ Kendari di atas awan senja" fetchpriority="high">
+    <div class="bk-awan bk-tengah" aria-hidden="true"><img src="foto/pembuka/awan1.webp" srcset="foto/pembuka/awan1-k.webp 1000w, foto/pembuka/awan1.webp 1800w" sizes="(max-width:900px) 100vw, 1800px" width="1800" height="756" alt=""></div>
+    <img class="bk-gumpal bk-kiri" src="foto/pembuka/gumpal.webp" width="1100" height="347" alt=""><img class="bk-gumpal bk-kanan" src="foto/pembuka/gumpal.webp" width="1100" height="347" alt="">
+    <img class="bk-kendari" src="foto/pembuka/kendari.webp" width="1300" height="155" alt="">
+    <div class="bk-awan bk-depan" aria-hidden="true"><img src="foto/pembuka/awan2.webp" srcset="foto/pembuka/awan2-k.webp 1000w, foto/pembuka/awan2.webp 1800w" sizes="(max-width:900px) 100vw, 1800px" width="1800" height="756" alt=""></div>
+    <a class="bk-gulir" href="#beranda"><span>Gulir untuk masuk</span><i aria-hidden="true"></i></a>
+  </div>
+</section>
+<img class="bk-logo" src="logo.svg" width="240" height="246" alt="">
+
 <section class="langit" id="beranda">
   <div class="panggung">
     <div class="surya" aria-hidden="true"></div>
@@ -124,7 +139,7 @@
     </div>
     <h2 class="b-judul">Isi kue tori, <span class="rasp">lapis demi lapis</span></h2>
     <div class="meja">
-      <div class="saji"><img src="tori/00.webp" srcset="tori/m/00.webp 560w, tori/00.webp 800w" sizes="(max-width:900px) 92vw, 760px" width="800" height="800" alt="Satu kue tori utuh, cokelat gula aren mengilap dan bertabur wijen" fetchpriority="high"><canvas id="tori3d" aria-hidden="true"></canvas></div>
+      <div class="saji"><img src="tori/00.webp" srcset="tori/m/00.webp 560w, tori/00.webp 800w" sizes="(max-width:900px) 92vw, 760px" width="800" height="800" alt="Satu kue tori utuh, cokelat gula aren mengilap dan bertabur wijen"><canvas id="tori3d" aria-hidden="true"></canvas></div>
       <ul class="bahan">
         <li><b>Taburan wijen</b>gurih di permukaan</li>
         <li><b>Renyah di luar</b>kriuk saat digigit</li>
@@ -139,7 +154,7 @@
   <div class="wrap">
     <div class="papan">
       <div class="sec-head tengah reveal">
-        <h2>Pilih kemasan <span class="rasp">Anda</span></h2>
+        <p class="mata">Kemasan</p><h2>Pilih kemasan <span class="rasp">Anda</span></h2>
         <p class="lead">Sistem PO, pesan paling lambat sehari sebelumnya.</p>
       </div>
       <div class="grid grid-produk" id="grid"></div>
@@ -156,12 +171,12 @@
       <div class="r-isi r-kotak"><img class="r-mika" src="foto/mika-atas.webp" width="1240" height="1180" alt="Kue tori dalam mika bening siap dibawa" loading="lazy"><div class="r-teks"><p class="r-kata" aria-hidden="true">Siap bawa</p><h3>Rapi dalam mika bening, pas untuk oleh-oleh.</h3><ul class="r-chip"><li>500 g dan 1 kg</li><li>Gratis ongkir minimal 5 kg</li></ul></div></div>
     </div>
     <div>
-      <div class="sec-head reveal"><h2>Sekali gigit, <span class="rasp">langsung ketagihan</span></h2><p class="lead">Empat alasan kue tori kami cepat habis di meja.</p></div>
+      <div class="sec-head reveal"><p class="mata">Rasa</p><h2>Sekali gigit, <span class="rasp">langsung ketagihan</span></h2><p class="lead">Empat alasan kue tori kami cepat habis di meja.</p></div>
       <div class="r-daftar">
-        <button type="button" class="r-pilih on" data-r="0" aria-pressed="true"><span class="r-ikon"><img src="foto/ikon/kriuk.webp" width="176" height="176" alt="" loading="lazy"></span><span><b>Kriuk di gigitan pertama</b><small>Terdengar begitu digigit.</small></span></button>
-        <button type="button" class="r-pilih" data-r="1" aria-pressed="false"><span class="r-ikon"><img src="foto/ikon/gula.webp" width="176" height="176" alt="" loading="lazy"></span><span><b>Legit gula aren</b><small>Manis yang khas dan mengilap.</small></span></button>
-        <button type="button" class="r-pilih" data-r="2" aria-pressed="false"><span class="r-ikon"><img src="foto/ikon/wijen.webp" width="176" height="176" alt="" loading="lazy"></span><span><b>Gurih penuh wijen</b><small>Manis dan gurihnya pas.</small></span></button>
-        <button type="button" class="r-pilih" data-r="3" aria-pressed="false"><span class="r-ikon"><img src="foto/ikon/hadiah.webp" width="176" height="176" alt="" loading="lazy"></span><span><b>Pas untuk oleh-oleh</b><small>Mika bening yang rapi, tinggal dibawa.</small></span></button>
+        <button type="button" class="r-pilih on" data-r="0" aria-pressed="true"><span class="r-ikon"><img src="foto/ikon/kriuk.webp" width="176" height="176" alt="" loading="lazy"></span><span><b>Kriuk di gigitan pertama</b><small>Terdengar begitu digigit.</small></span><i class="r-garis" aria-hidden="true"></i></button>
+        <button type="button" class="r-pilih" data-r="1" aria-pressed="false"><span class="r-ikon"><img src="foto/ikon/gula.webp" width="176" height="176" alt="" loading="lazy"></span><span><b>Legit gula aren</b><small>Manis yang khas dan mengilap.</small></span><i class="r-garis" aria-hidden="true"></i></button>
+        <button type="button" class="r-pilih" data-r="2" aria-pressed="false"><span class="r-ikon"><img src="foto/ikon/wijen.webp" width="176" height="176" alt="" loading="lazy"></span><span><b>Gurih penuh wijen</b><small>Manis dan gurihnya pas.</small></span><i class="r-garis" aria-hidden="true"></i></button>
+        <button type="button" class="r-pilih" data-r="3" aria-pressed="false"><span class="r-ikon"><img src="foto/ikon/hadiah.webp" width="176" height="176" alt="" loading="lazy"></span><span><b>Pas untuk oleh-oleh</b><small>Mika bening yang rapi, tinggal dibawa.</small></span><i class="r-garis" aria-hidden="true"></i></button>
       </div>
     </div>
   </div>
@@ -169,7 +184,7 @@
 
 <section class="steps-sec">
   <div class="wrap">
-    <div class="sec-head tengah reveal"><h2>Cukup 3 langkah <span class="rasp">untuk memesan</span></h2></div>
+    <div class="sec-head tengah reveal"><p class="mata">Cara pesan</p><h2>Cukup 3 langkah <span class="rasp">untuk memesan</span></h2></div>
     <div class="steps reveal">
       <div class="step"><img class="s-ikon" src="foto/ikon/langkah1.webp" width="340" height="340" alt="" loading="lazy"><h3>Pilih kemasan</h3><p>Tambahkan kemasan yang Anda mau ke kotak pesanan.</p></div>
       <div class="step"><img class="s-ikon" src="foto/ikon/langkah2.webp" width="340" height="340" alt="" loading="lazy"><h3>Kirim lewat WhatsApp</h3><p>Isi nama dan tanggal diterima, paling cepat besok. Pesanan tersusun otomatis, tinggal tekan kirim.</p></div>
@@ -180,10 +195,28 @@
 
 <section class="rv-beranda" id="ulasanBeranda" hidden>
   <div class="wrap">
-    <div class="sec-head tengah"><h2>Kata yang sudah <span class="rasp">mencoba</span></h2></div>
+    <div class="sec-head tengah"><p class="mata">Ulasan pembeli</p><h2>Kata yang sudah <span class="rasp">mencoba</span></h2></div>
+    <div class="rv-bento">
+    <aside class="rv-angka"><img src="foto/ikon/bintang.webp" width="340" height="340" alt="" loading="lazy"><b id="rvRata">5,0</b><span class="stars" id="rvBintang" aria-hidden="true">★★★★★</span><p id="rvJumlah">Rata-rata ulasan pembeli</p><a class="btn btn-rasp" href="ulasan.html#tulis">Tulis ulasan</a></aside>
+    <div class="rv-kanan">
     <div class="rv-geser" id="rvBeranda" role="region" aria-label="Semua ulasan, geser untuk melihat lainnya" tabindex="0"></div>
     <div class="rv-panah" id="rvPanah" hidden><button type="button" aria-label="Ulasan sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span>Geser untuk ulasan lain</span><button type="button" aria-label="Ulasan berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    </div>
+    </div>
     <p class="rv-semua"><a class="btn btn-ghost" href="ulasan.html">Buka halaman ulasan</a></p>
+  </div>
+</section>
+
+<section class="tanya" id="tanya">
+  <div class="wrap tanya-grid">
+    <div class="tanya-kiri reveal"><div class="sec-head"><p class="mata">Tanya jawab</p><h2>Yang sering <span class="rasp">ditanyakan</span></h2><p class="lead">Belum menemukan jawabannya? Kami balas lewat WhatsApp setiap hari, 08.00–20.00 WITA.</p></div><img class="melayang3" src="foto/ikon/chat.webp" width="340" height="340" alt="" loading="lazy"></div>
+    <div class="tanya-daftar">
+      <details name="tanya" open><summary>Kapan paling lambat saya memesan?<i aria-hidden="true"></i></summary><p>Paling lambat sehari sebelumnya. Kami memakai sistem PO, jadi tori dibuat setelah Anda pesan.</p></details>
+      <details name="tanya"><summary>Ada ukuran apa saja?<i aria-hidden="true"></i></summary><p>Ada dua pilihan, mika 500 gram dan mika 1 kg. Harganya tertera di <a href="#pilihan">bagian kemasan</a>.</p></details>
+      <details name="tanya"><summary>Bagaimana dengan ongkirnya?<i aria-hidden="true"></i></summary><p>Ongkir ditanggung pembeli dan kami kabari saat konfirmasi. Untuk pesanan minimal 5 kg, ongkirnya gratis.</p></details>
+      <details name="tanya"><summary>Bagaimana cara memesan?<i aria-hidden="true"></i></summary><p>Tambahkan kemasan ke kotak pesanan, isi nama dan tanggal, lalu kirim lewat WhatsApp. Kami balas dengan total dan jadwalnya.</p></details>
+      <details name="tanya"><summary>Bagaimana supaya tori tetap renyah?<i aria-hidden="true"></i></summary><p>Tutup rapat setelah dibuka, simpan di tempat kering, dan ambil dengan tangan atau sendok yang kering.</p></details>
+    </div>
   </div>
 </section>
 
@@ -257,5 +290,6 @@
 </aside>
 
 <script src="app.js"></script>
+<script src="beranda.js"></script>
 </body>
 </html>
