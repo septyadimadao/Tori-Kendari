@@ -17,7 +17,7 @@
     akar.classList.toggle("logo-terbang", !tiba); akar.classList.toggle("di-buka", pindah < .8); akar.classList.toggle("bening", pindah === 0);
   };
   const target = () => tenang ? (scrollY > innerHeight * .6 ? 1 : 0) : kabur(scrollY / Math.max(1, s.offsetHeight - layar.offsetHeight));
-  const arah = () => [kini > .2 || pindah > 0 ? 1 : 0, kini > .46 && muncul > .7 ? 1 : 0];
+  const arah = () => [kini > .235 || pindah > 0 ? 1 : 0, kini > .46 && muncul > .7 ? 1 : 0];
   const menuju = (v, ke, d) => v < ke ? Math.min(ke, v + d) : Math.max(ke, v - d);
   const maju = n => {
     const dt = Math.min(34, n - lalu || 16); lalu = n;
