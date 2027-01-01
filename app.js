@@ -82,6 +82,17 @@ isi("#copyWa", el => el.addEventListener("click", e => {
   }).join("");
 })();
 
+/* HP: tinggi layar dikunci sekali, berubah hanya bila layar diputar. Tanpa ini isi halaman terdorong naik-turun saat bilah alamat bergerak */
+(() => {
+  const akar = document.documentElement; let lebar = 0;
+  const kunci = () => {
+    if (innerWidth === lebar) return; lebar = innerWidth;
+    const hp = lebar <= 900; akar.classList.toggle("pendek", hp && innerHeight <= 640);
+    if (hp) akar.style.setProperty("--sv", innerHeight / 100 + "px"); else akar.style.removeProperty("--sv");
+  };
+  kunci(); addEventListener("resize", kunci);
+})();
+
 /* kotak pesanan */
 const cart = store.get("tori-cart") || {};
 const cartItems = () => Object.entries(cart).filter(([, q]) => q > 0).map(([id, q]) => {
@@ -441,7 +452,7 @@ async function ambilUlasan(){
     for (let n = 0; n < 4; n++) berikut();
   };
   const ukur = () => {
-    const t = pg.offsetHeight, v = tinggi(); lebar = innerWidth; awal = l.offsetTop + Math.max(0, t - v); jarak = l.offsetHeight - t; l.style.setProperty("--st", Math.min(0, v - t) + "px");
+    const t = pg.offsetHeight - (hp ? 120 : 0), v = tinggi(); lebar = innerWidth; awal = l.offsetTop + Math.max(0, t - v); jarak = l.offsetHeight - pg.offsetHeight; l.style.setProperty("--st", Math.min(0, v - t) + "px");
     // di HP, kue naik ke tengah layar setelah tulisan pudar
     dy = hp ? Math.round(t - v + 126 + Math.max(0, (v - meja.offsetHeight * .8 - 410) * .3) - meja.offsetTop - meja.offsetHeight * .1) : 0; tulis = -1; baca(); gambarkan();
   };

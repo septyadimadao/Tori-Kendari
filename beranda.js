@@ -42,7 +42,7 @@
     const a = arah(); raf = kini === t && muncul === a[0] && pindah === a[1] ? 0 : requestAnimationFrame(maju);
   };
   const baca = () => { if (tenang) { kini = target(); muncul = pindah = kini; return pasang(); } if (!raf) { lalu = performance.now(); raf = requestAnimationFrame(maju); } };
-  addEventListener("scroll", baca, {passive:true}); addEventListener("resize", () => { u = null; pasang(); baca(); });
+  addEventListener("scroll", baca, {passive:true}); let lebar = innerWidth; addEventListener("resize", () => { if (hp && innerWidth === lebar) return; lebar = innerWidth; u = null; pasang(); baca(); });
   if ("IntersectionObserver" in window) new IntersectionObserver(e => s.classList.toggle("dekat", e[e.length - 1].isIntersecting)).observe(s);
   kini = target(); if (kini > .46) muncul = pindah = 1; pasang();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { u = null; pasang(); });
@@ -63,16 +63,21 @@
   });
 })();
 
-/* ulasan bergeser sendiri tiap 3,5 detik, berhenti saat disentuh */
+/* ulasan berpindah sendiri tiap 2,5 detik; setelah disentuh menunggu sebentar lalu jalan lagi */
 (() => {
   const g = $("#rvBeranda"); if (!g || tenang || !("IntersectionObserver" in window)) return;
-  let tampak = false, diam = 0;
-  const jeda = () => { diam = Date.now() + 9000; };
-  ["pointerdown", "wheel", "touchstart", "keydown", "focusin"].forEach(n => $("#ulasanBeranda").addEventListener(n, jeda, {passive:true}));
-  new IntersectionObserver(e => { tampak = e[e.length - 1].isIntersecting; }, {threshold:.6}).observe(g);
+  const JEDA = 2500, tetikus = matchMedia("(hover:hover) and (pointer:fine)").matches;
+  let tampak = false, berikut = 0, gulir = 0;
+  const tunda = () => { berikut = Date.now() + 4000; };
+  ["pointerdown", "touchstart", "touchend", "keydown"].forEach(n => g.addEventListener(n, tunda, {passive:true})); $("#rvPanah").addEventListener("click", tunda);
+  g.addEventListener("wheel", e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) tunda(); }, {passive:true});
+  addEventListener("scroll", () => { gulir = Date.now(); }, {passive:true}); // jangan berebut dengan jari yang sedang menggulir halaman
+  new IntersectionObserver(e => { const t = e[e.length - 1].isIntersecting; if (t && !tampak) berikut = Date.now() + JEDA; tampak = t; }, {threshold:.35}).observe(g);
   setInterval(() => {
-    if (!tampak || document.hidden || Date.now() < diam || g.matches(":hover") || g.children.length < 2) return;
+    const kini = Date.now();
+    if (!tampak || document.hidden || kini < berikut || kini - gulir < 250 || tetikus && g.matches(":hover") || g.children.length < 2 || document.body.classList.contains("cart-open")) return;
     const sisa = g.scrollWidth - g.clientWidth; if (sisa < 4) return;
+    berikut = kini + JEDA;
     g.scrollTo({left: g.scrollLeft > sisa - 8 ? 0 : g.scrollLeft + g.children[1].offsetLeft - g.children[0].offsetLeft, behavior:"smooth"});
-  }, 3500);
+  }, 200);
 })();
