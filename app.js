@@ -379,12 +379,8 @@ async function ambilUlasan(){
   document.addEventListener("pointerleave", lepas);
 })();
 
-/* progres scroll dan transisi halaman */
+/* transisi halaman */
 (() => {
-  const bar = document.createElement("div"); bar.className = "progres"; document.body.appendChild(bar);
-  const ukur = () => { const h = document.documentElement.scrollHeight - innerHeight; bar.style.setProperty("--p", h > 0 ? scrollY / h : 0); };
-  addEventListener("scroll", ukur, {passive:true}); addEventListener("resize", ukur); ukur();
-
   if (tenang || "onpagereveal" in window) return; // peramban baru memakai transisi morph dari style.css
   document.addEventListener("click", e => {
     const a = e.target.closest("a[href]");
@@ -403,27 +399,34 @@ async function ambilUlasan(){
   const pg = $(".panggung"), meja = $(".meja"), cv = $("#tori3d"), ctx = cv.getContext("2d"), hp = matchMedia("(max-width:900px)").matches;
   const N = hp ? 24 : 48, S = hp ? 560 : 800, dir = hp ? "tori/m/" : "tori/", g = [];
   cv.width = cv.height = S;
-  let target = 0, kini = 0, raf = 0, terakhir = -1, mulai = false;
+  let target = 0, kini = 0, raf = 0, terakhir = -1, mulai = false, tulis = -1, awal = 0, jarak = 0, lebar = 0, dy = 0;
+  const H = {malam:$(".malam"), teks:$(".l-teks"), judul:$(".b-judul"), saji:$(".saji"), li:$$(".bahan li")};
+  const layar = $(".buka-layar"), tinggi = () => hp && layar ? layar.clientHeight : innerHeight; // di HP tinggi layar berubah saat bilah alamat bersembunyi, jadi pakai ukuran tetap
   const bingkai = i => { for (let d = 0; d < N; d++) { if (g[i - d]) return i - d; if (g[i + d]) return i + d; } return -1; };
   const gambarkan = () => {
     const q = Math.min(1, Math.max(0, (kini - .08) / .6)), i = bingkai(Math.round(q * (N - 1)));
     if (i >= 0 && i !== terakhir) { ctx.clearRect(0, 0, S, S); ctx.drawImage(g[i], 0, 0, S, S); terakhir = i; cv.parentElement.classList.add("hidup"); }
-    l.style.setProperty("--p", kini.toFixed(4)); l.style.setProperty("--q", q.toFixed(4));
+    if (kini === tulis) return; tulis = kini;
+    if (hp) { // langsung ke lapisannya, supaya seluruh bagian ini tidak dihitung ulang setiap layar digeser
+      const a = (el, v) => { if (el) el.style.opacity = Math.min(1, Math.max(0, v)).toFixed(3); };
+      a(H.malam, kini * .55); a(H.teks, 1 - kini * 4); a(H.judul, (q - .35) * 3); H.li.forEach((el, k) => a(el, (q - [.5, .6, .7, .78][k]) * 5));
+      meja.style.transform = `translateY(${(dy * Math.min(1, kini * 2.6)).toFixed(2)}px)`; H.saji.style.setProperty("--q", q.toFixed(4));
+    } else { l.style.setProperty("--p", kini.toFixed(4)); l.style.setProperty("--q", q.toFixed(4)); }
   };
   const langkah = () => { kini += (target - kini) * .16; if (Math.abs(target - kini) < .0008) kini = target; gambarkan(); raf = kini === target ? 0 : requestAnimationFrame(langkah); };
   const muat = () => {
     if (mulai) return; mulai = true;
     const urut = []; for (const s of [8, 4, 2, 1]) for (let i = 0; i < N; i += s) if (!urut.includes(i)) urut.push(i); urut.splice(1, 0, N - 1);
-    let k = 0; const berikut = () => { const i = urut[k++]; if (i === undefined) return; if (g[i]) return berikut(); const m = new Image(); m.onload = () => { (m.decode ? m.decode() : Promise.resolve()).catch(() => {}).then(() => { g[i] = m; terakhir = -1; if (!raf) gambarkan(); berikut(); }); }; m.onerror = berikut; m.src = dir + String(i).padStart(2, "0") + ".webp"; };
+    let k = 0; const berikut = () => { const i = urut[k++]; if (i === undefined) return; if (g[i]) return berikut(); const m = new Image(); m.onload = () => { (m.decode ? m.decode() : Promise.resolve()).catch(() => {}).then(() => window.createImageBitmap ? createImageBitmap(m).catch(() => m) : m).then(b => { g[i] = b; terakhir = -1; if (!raf) gambarkan(); berikut(); }); }; m.onerror = berikut; m.src = dir + String(i).padStart(2, "0") + ".webp"; };
     for (let n = 0; n < 4; n++) berikut();
   };
   const ukur = () => {
-    const t = pg.offsetHeight, v = innerHeight; l.style.setProperty("--st", Math.min(0, v - t) + "px");
+    const t = pg.offsetHeight, v = tinggi(); lebar = innerWidth; awal = l.offsetTop + Math.max(0, t - v); jarak = l.offsetHeight - t; l.style.setProperty("--st", Math.min(0, v - t) + "px");
     // di HP, kue naik ke tengah layar setelah tulisan pudar
-    l.style.setProperty("--dy", (hp ? t - v + 126 + Math.max(0, (v - meja.offsetHeight * .8 - 410) * .3) - meja.offsetTop - meja.offsetHeight * .1 : 0).toFixed(0) + "px"); baca();
+    dy = hp ? Math.round(t - v + 126 + Math.max(0, (v - meja.offsetHeight * .8 - 410) * .3) - meja.offsetTop - meja.offsetHeight * .1) : 0; tulis = -1; baca(); gambarkan();
   };
-  const baca = () => { const st = Math.max(0, pg.offsetHeight - innerHeight), jarak = l.offsetHeight - pg.offsetHeight; target = jarak > 40 ? Math.max(0, Math.min(1, (scrollY - l.offsetTop - st) / jarak)) : 0; if (scrollY > 4) muat(); if (!raf) raf = requestAnimationFrame(langkah); };
-  addEventListener("scroll", baca, {passive:true}); addEventListener("resize", ukur); ukur();
+  const baca = () => { target = jarak > 40 ? Math.max(0, Math.min(1, (scrollY - awal) / jarak)) : 0; if (scrollY > 4) muat(); if (!raf && target !== kini) raf = requestAnimationFrame(langkah); };
+  addEventListener("scroll", baca, {passive:true}); addEventListener("resize", () => { if (!hp || innerWidth !== lebar) ukur(); }); ukur(); gambarkan();
   addEventListener("load", () => { ukur(); if (!(navigator.connection && navigator.connection.saveData)) setTimeout(muat, 600); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(ukur);
   if (matchMedia("(hover:hover)").matches) pg.addEventListener("pointermove", e => { pg.style.setProperty("--mx", (e.clientX / innerWidth * 2 - 1).toFixed(3)); pg.style.setProperty("--my", (e.clientY / innerHeight * 2 - 1).toFixed(3)); }, {passive:true});

@@ -484,12 +484,12 @@ body.keluar main{opacity:0;transition:opacity .22s}
 /* pembuka: gerbang huruf emas dan Tugu MTQ di atas awan */
 .gerbang{position:relative;height:250vh;height:250svh;padding:0;background:#1F0805}
 .buka-layar{--o:0;--g:0;--n:0;--mx:0;--my:0;--tw:min(25svh,46vw);--celah:calc(var(--tw)*.92);--hw:min(calc((100vw - var(--celah))*.44),82svh);position:sticky;top:0;height:100vh;height:100svh;min-height:520px;overflow:hidden;background:linear-gradient(#2A0B07,#6B1F0F 26%,#C2521D 48%,#F2A24A 64%,#FFD592 78%)}
-.buka-layar img{max-width:none}
+.buka-layar img{max-width:none}.buka-layar picture,.panggung>picture{display:contents}picture>source{display:none}
 .bk-surya{position:absolute;left:50%;top:50%;width:110svh;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(calc(1 + var(--o)*.4));background:radial-gradient(circle,rgba(255,232,170,.95),rgba(255,190,90,.55) 22%,rgba(255,140,50,.2) 48%,transparent 68%)}
 .bk-jauh{position:absolute;left:50%;top:46%;width:max(130vw,110svh);height:auto;opacity:.6;transform:translate(calc(-50% + var(--mx)*6px),calc(var(--o)*-4svh)) scaleX(-1);filter:brightness(.92) saturate(1.2)}
 .bk-tori{position:absolute;left:50%;top:calc(var(--atas,11svh) + var(--tw)*1.42);display:flex;align-items:center;gap:var(--celah);transform:translate(calc(-50% + var(--mx)*-10px),calc(-50% + var(--o)*-7svh)) scale(calc(1 + var(--g)*.35))}
 .bk-tori img{width:var(--hw);height:auto;opacity:calc(1.6 - var(--g)*2.6);filter:drop-shadow(0 14px 18px rgba(70,16,4,.5))}
-.bk-tori img:first-child{transform:translateX(calc(var(--g)*-34vw))}.bk-tori img:last-child{transform:translateX(calc(var(--g)*34vw))}
+.bk-tori picture:first-child img{transform:translateX(calc(var(--g)*-34vw))}.bk-tori picture:last-child img{transform:translateX(calc(var(--g)*34vw))}
 .bk-tugu{position:absolute;left:50%;top:var(--atas,11svh);width:var(--tw);height:auto;transform-origin:50% 60%;transform:translateX(calc(-57.6% + var(--mx)*-10px)) translateY(calc(var(--g)*7svh)) scale(calc(1 + var(--g)*.34));opacity:calc(2.2 - var(--g)*3);-webkit-mask:linear-gradient(#000 65%,transparent 75%);mask:linear-gradient(#000 65%,transparent 75%);filter:drop-shadow(0 0 26px rgba(70,16,4,.35))}
 .bk-awan{position:absolute;left:50%;width:max(118vw,150svh)}
 .bk-awan img{display:block;width:100%;height:auto}
@@ -568,3 +568,23 @@ body.keluar main{opacity:0;transition:opacity .22s}
 
 /* nama besar samar di kaki halaman */
 .fbottom::before{content:"TORI KENDARI";display:block;margin-bottom:-.06em;text-align:center;font-weight:800;font-size:min(12.4vw,152px);line-height:1;letter-spacing:-.05em;white-space:nowrap;color:transparent;background:linear-gradient(rgba(255,205,130,.3),rgba(255,205,130,.03) 92%);-webkit-background-clip:text;background-clip:text;pointer-events:none}
+
+/* HP: bayangan, warna dan topeng sudah menyatu di gambar *-h.webp, jadi tidak dihitung ulang setiap layar digeser */
+@media (max-width:900px){
+  .bar{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .buka-layar :is(.bk-tugu,.bk-tori img,.bk-kendari,.bk-gumpal,.bk-jauh,.bk-awan,.bk-awan img){filter:none;-webkit-mask:none;mask:none}
+  .bk-tori{width:calc(var(--hw)*2 + var(--celah))}
+  .bk-tori img{flex:none;width:calc(var(--hw)*1.5935);margin:calc(var(--hw)*-.1935) calc(var(--hw)*-.2968) calc(var(--hw)*-.387)}
+  .bk-tugu{width:calc(var(--tw)*1.6316);margin:calc(var(--tw)*-.3158) 0 0 calc(var(--tw)*-.3158);transform-origin:50% 63.4%;transform:translateX(-35.3%) translateY(calc(var(--g)*7svh)) scale(calc(1 + var(--g)*.34))}
+  .bk-kendari{--kw:min(74vw,88svh);width:calc(var(--kw)*1.3934);top:calc(80% + var(--kw)*.0492)}
+  .bk-awan::after{height:170svh}
+  .bk-tengah::before{background:linear-gradient(transparent 62%,#D78058 84%)}
+  .bk-tengah::after{background:linear-gradient(#D78058,#A2351D 14svh,#4D0F0D 30svh,#1E0506 45svh)}
+  .teluk{filter:none;-webkit-mask:none;mask:none}
+  .malam{position:absolute;inset:auto 0 -2px;height:440px;background:linear-gradient(transparent 6%,#000 58%);opacity:0}
+  .papan::before{background-image:url(foto/pembuka/papan-h.webp);filter:none;-webkit-mask:none;mask:none}
+  .page-first::before{background-image:url(foto/pembuka/judul-h.webp);filter:none}
+  .dekat :is(.bk-surya,.bk-jauh,.bk-tori,.bk-tori img,.bk-tugu,.bk-awan,.bk-gumpal,.bk-kendari){will-change:transform}
+  .meja{will-change:transform}
+  .l-teks,.b-judul,.malam,.bahan li{will-change:opacity}.saji::before{will-change:transform,opacity}
+}

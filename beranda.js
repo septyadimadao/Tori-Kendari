@@ -4,19 +4,35 @@
   const akar = document.documentElement, layar = $(".buka-layar"), logo = $(".bk-logo"), tanda = $(".top .brand-mark");
   const kabur = v => v < 0 ? 0 : v > 1 ? 1 : v, halus = v => (v = kabur(v)) * v * (3 - 2 * v), lembut = v => v * v * v * (v * (v * 6 - 15) + 10);
   let kini = 0, raf = 0, lalu = 0, muncul = 0, pindah = 0; // muncul dan pindah berjalan menurut waktu, jadi logo tidak pernah berhenti di tengah jalan
+  // ukuran dibaca sekali saja, bukan setiap layar digeser
+  let u = null; const ukur = () => { const r = tanda.getBoundingClientRect(); u = {w:layar.clientWidth, h:layar.clientHeight, x:r.left + r.width / 2, y:r.top + r.height / 2, l:r.width, logo:logo.offsetWidth, jarak:Math.max(1, s.offsetHeight - layar.offsetHeight)}; };
+  // di HP tiap lapisan digeser langsung; lewat variabel CSS, seluruh isi pembuka dihitung ulang setiap layar digeser
+  const hp = matchMedia("(max-width:900px)").matches, e = q => $(q, layar), L = hp && !tenang && {surya:e(".bk-surya"), jauh:e(".bk-jauh"), tori:e(".bk-tori"), to:e(".bk-tori picture:first-child img"), ri:e(".bk-tori picture:last-child img"), tugu:e(".bk-tugu"), tengah:e(".bk-tengah"), depan:e(".bk-depan"), kendari:e(".bk-kendari"), kiri:e(".bk-kiri"), kanan:e(".bk-kanan"), gulir:e(".bk-gulir")};
+  let dulu = -1;
+  const lapis = (o, g, n) => {
+    if (o === dulu) return; dulu = o; const h = u.h / 100, w = u.w / 100, f = v => v.toFixed(2) + "px", gs = (el, t, a) => { el.style.transform = t; if (a !== undefined) el.style.opacity = kabur(a).toFixed(3); };
+    gs(L.surya, `translate(-50%,-50%) scale(${(1 + o * .4).toFixed(4)})`); gs(L.jauh, `translate(-50%,${f(o * -4 * h)}) scaleX(-1)`);
+    gs(L.tori, `translate(-50%,calc(-50% + ${f(o * -7 * h)})) scale(${(1 + g * .35).toFixed(4)})`); gs(L.to, `translateX(${f(g * -34 * w)})`, 1.6 - g * 2.6); gs(L.ri, `translateX(${f(g * 34 * w)})`, 1.6 - g * 2.6);
+    gs(L.tugu, `translateX(-35.3%) translateY(${f(g * 7 * h)}) scale(${(1 + g * .34).toFixed(4)})`, 2.2 - g * 3);
+    gs(L.tengah, `translate(-50%,${f(n * -52 * h)}) scaleX(-1)`); gs(L.depan, `translate(-50%,${f(n * -64 * h)})`); gs(L.kendari, `translate(-50%,calc(-50% + ${f(g * 22 * h)}))`, 1 - g * 2);
+    const s = (1 + g * .5).toFixed(4); gs(L.kiri, `translate(calc(-62% + ${f(g * -40 * w)}),${f(o * -10 * h)}) scale(${s})`); gs(L.kanan, `translate(calc(64% + ${f(g * 40 * w)}),${f(o * -10 * h)}) scale(-${s},${s})`); L.gulir.style.opacity = kabur(1 - o * 7).toFixed(3);
+  };
   const pasang = () => {
+    if (!u) { ukur(); dulu = -1; }
     const o = kini;
+    const g = halus((o - .02) / .3), n = halus((o - .12) / .38) + kabur((o - .5) / .5) * .9;
+    if (L) lapis(o, g, n); else {
     layar.style.setProperty("--o", o.toFixed(4));
-    layar.style.setProperty("--g", halus((o - .02) / .3).toFixed(4));   // gerbang huruf membuka
-    layar.style.setProperty("--n", (halus((o - .12) / .38) + kabur((o - .5) / .5) * .9).toFixed(4));    // awan naik menutup layar
-    const w = layar.clientWidth, h = layar.clientHeight, m = lembut(muncul), t = lembut(pindah), r = tanda.getBoundingClientRect(), tiba = pindah === 1;
-    const x = (r.left + r.width / 2 - w / 2) * t, y = h * .06 * (1 - m) + (r.top + r.height / 2 - h * .46) * t, skala = (.6 + .4 * m) * Math.pow(r.width / logo.offsetWidth, t);
+    layar.style.setProperty("--g", g.toFixed(4));   // gerbang huruf membuka
+    layar.style.setProperty("--n", n.toFixed(4)); }    // awan naik menutup layar
+    const {w, h} = u, m = lembut(muncul), t = lembut(pindah), tiba = pindah === 1;
+    const x = (u.x - w / 2) * t, y = h * .06 * (1 - m) + (u.y - h * .46) * t, skala = (.6 + .4 * m) * Math.pow(u.l / u.logo, t);
     logo.style.transform = `translate3d(-50%,-50%,0) translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${skala.toFixed(5)})`;
     // logo menu yang sama persis sudah ada di bawahnya sebelum logo terbang memudar
     logo.style.transition = tiba ? "opacity .3s .12s" : "none"; logo.style.opacity = tiba ? 0 : m;
     akar.classList.toggle("logo-terbang", !tiba); akar.classList.toggle("di-buka", pindah < .8); akar.classList.toggle("bening", pindah === 0);
   };
-  const target = () => tenang ? (scrollY > innerHeight * .6 ? 1 : 0) : kabur(scrollY / Math.max(1, s.offsetHeight - layar.offsetHeight));
+  const target = () => tenang ? (scrollY > innerHeight * .6 ? 1 : 0) : (u || ukur(), kabur(scrollY / u.jarak));
   const arah = () => [kini > .235 || pindah > 0 ? 1 : 0, kini > .46 && muncul > .7 ? 1 : 0];
   const menuju = (v, ke, d) => v < ke ? Math.min(ke, v + d) : Math.max(ke, v - d);
   const maju = n => {
@@ -26,9 +42,10 @@
     const a = arah(); raf = kini === t && muncul === a[0] && pindah === a[1] ? 0 : requestAnimationFrame(maju);
   };
   const baca = () => { if (tenang) { kini = target(); muncul = pindah = kini; return pasang(); } if (!raf) { lalu = performance.now(); raf = requestAnimationFrame(maju); } };
-  addEventListener("scroll", baca, {passive:true}); addEventListener("resize", () => { pasang(); baca(); });
+  addEventListener("scroll", baca, {passive:true}); addEventListener("resize", () => { u = null; pasang(); baca(); });
+  if ("IntersectionObserver" in window) new IntersectionObserver(e => s.classList.toggle("dekat", e[e.length - 1].isIntersecting)).observe(s);
   kini = target(); if (kini > .46) muncul = pindah = 1; pasang();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(pasang);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { u = null; pasang(); });
   if (matchMedia("(hover:hover)").matches && !tenang) layar.addEventListener("pointermove", e => { layar.style.setProperty("--mx", (e.clientX / innerWidth * 2 - 1).toFixed(3)); layar.style.setProperty("--my", (e.clientY / innerHeight * 2 - 1).toFixed(3)); }, {passive:true});
 })();
 
