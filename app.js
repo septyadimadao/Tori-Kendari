@@ -429,7 +429,7 @@ async function ambilUlasan(){
   cv.width = cv.height = S;
   let target = 0, kini = 0, raf = 0, terakhir = -1, mulai = false, tulis = -1, awal = 0, jarak = 0, lebar = 0, dy = 0;
   const H = {malam:$(".malam"), teks:$(".l-teks"), judul:$(".b-judul"), saji:$(".saji"), li:$$(".bahan li")};
-  const layar = $(".buka-layar"), tinggi = () => hp && layar ? layar.clientHeight : innerHeight; // di HP tinggi layar berubah saat bilah alamat bersembunyi, jadi pakai ukuran tetap
+  const layar = $(".buka-layar"), tinggi = () => hp && layar ? layar.clientHeight - 140 : innerHeight; // di HP tinggi layar berubah saat bilah alamat bersembunyi, jadi pakai ukuran tetap
   const bingkai = i => { for (let d = 0; d < N; d++) { if (g[i - d]) return i - d; if (g[i + d]) return i + d; } return -1; };
   const gambarkan = () => {
     const q = Math.min(1, Math.max(0, (kini - .08) / .6)), i = hp ? -1 : bingkai(Math.round(q * (N - 1)));

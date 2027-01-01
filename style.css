@@ -505,7 +505,7 @@ body.keluar main{opacity:0;transition:opacity .22s}
 .bk-gumpal{position:absolute;top:67%;width:min(76vw,calc(104*var(--sv)));height:auto;filter:brightness(.86) saturate(1.2);-webkit-mask:linear-gradient(90deg,transparent,#000 14% 82%,transparent);mask:linear-gradient(90deg,transparent,#000 14% 82%,transparent)}
 .bk-kiri{left:0;transform:translate(calc(-62% + var(--g)*-40vw + var(--mx)*20px),calc(var(--o)*calc(-10*var(--sv)))) scale(calc(1 + var(--g)*.5))}
 .bk-kanan{right:0;top:65%;transform:translate(calc(64% + var(--g)*40vw + var(--mx)*20px),calc(var(--o)*calc(-10*var(--sv)))) scale(calc(-1 - var(--g)*.5),calc(1 + var(--g)*.5))}
-.bk-logo{position:fixed;z-index:60;left:50%;top:46%;width:min(calc(46*var(--sv)),72vw);height:auto;opacity:0;pointer-events:none;will-change:transform,opacity}
+.bk-logo{position:fixed;z-index:60;left:50%;top:calc(46*var(--sv));width:min(calc(46*var(--sv)),72vw);height:auto;opacity:0;pointer-events:none;will-change:transform,opacity}
 .bk-gulir{position:absolute;z-index:3;left:50%;bottom:max(22px,calc(3.4*var(--sv)));display:flex;align-items:center;gap:12px;padding:10px 18px 10px 20px;border-radius:999px;transform:translateX(-50%);background:rgba(43,14,6,.86);color:#FFEFD2;font-weight:600;font-size:.96rem;text-decoration:none;white-space:nowrap;opacity:calc(1 - var(--o)*7);box-shadow:0 0 0 1px rgba(255,205,130,.4),0 16px 30px -12px rgba(60,16,4,.8)}
 .bk-gulir i{position:relative;width:20px;height:31px;border:2px solid #FFC94D;border-radius:12px}
 .bk-gulir i::after{content:"";position:absolute;left:50%;top:5px;width:4px;height:7px;margin-left:-2px;border-radius:3px;background:#FFC94D;animation:gulir 1.7s ease-in-out infinite}
@@ -622,5 +622,15 @@ body.keluar main{opacity:0;transition:opacity .22s}
 .drawer.kosong :is(.data-pesan,.d-foot){display:none}
 @media (max-width:380px){.line{grid-template-columns:60px minmax(0,1fr) auto;gap:0 10px;padding-right:10px}.line img{width:60px;height:60px}.line .qtyctl button{width:36px;height:36px}.line .btn{padding-inline:.8em}}
 @media (max-height:720px){.d-head{padding-block:11px}.d-foot{gap:7px;padding-block:11px}.d-foot .hint{display:none}}
-/* HP: layar bisa lebih tinggi saat bilah alamat hilang, jadi gambar pembuka dilebihkan ke bawah */
-@media (max-width:900px){.buka-layar{overflow:visible;clip-path:inset(0 0 -140px)}}
+/* HP: layar bisa lebih tinggi saat bilah alamat hilang, jadi pembuka dibuat 140px lebih tinggi; letak isinya tetap dihitung dari tinggi layar yang dikunci */
+@media (max-width:900px){
+  .gerbang{height:calc(250*var(--sv) + 140px)}.gerbang~.langit{margin-top:calc(-80*var(--sv) - 140px)}
+  .buka-layar{height:calc(100*var(--sv) + 140px);min-height:660px;background:linear-gradient(#2A0B07,#6B1F0F calc(26*var(--sv)),#C2521D calc(48*var(--sv)),#F2A24A calc(64*var(--sv)),#FFD592 calc(78*var(--sv)))}
+  .bk-surya{top:calc(50*var(--sv))}.bk-jauh{top:calc(46*var(--sv))}.bk-tengah{top:calc(58*var(--sv))}.bk-depan{top:calc(80*var(--sv))}.bk-kiri{top:calc(61*var(--sv))}.bk-kanan{top:calc(55*var(--sv))}
+  .bk-kendari{top:calc(80*var(--sv) + var(--kw)*.0492)}.bk-gulir{bottom:calc(max(22px,3.4*var(--sv)) + 140px)}
+  /* gradasi di bawah awan digambar kecil lalu direntangkan, jauh lebih hemat memori HP */
+  .bk-awan::after{height:calc(17*var(--sv));transform:scaleY(10);transform-origin:50% 0;background:linear-gradient(#E9A06B,#A8481F calc(1.4*var(--sv)),#4F170B calc(3*var(--sv)),#1F0805 calc(4.5*var(--sv)))}
+  .bk-tengah::after{background:linear-gradient(#D78058,#A2351D calc(1.4*var(--sv)),#4D0F0D calc(3*var(--sv)),#1E0506 calc(4.5*var(--sv)))}
+  .dekat .bk-awan::after{will-change:transform}
+}
+@media (max-width:900px) and (prefers-reduced-motion:reduce){.gerbang{height:calc(100*var(--sv) + 140px)}.gerbang~.langit{margin-top:-140px}}
