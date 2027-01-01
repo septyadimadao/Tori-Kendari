@@ -110,11 +110,15 @@ function renderOngkir(){
 function renderCart(){
   const items = cartItems(), n = items.reduce((a, b) => a + b.q, 0);
   $("#cartCount").textContent = n;
-  $("#lines").innerHTML = items.length ? items.map(i =>
-    '<div class="line"><span class="nm">' + esc(i.nama) + '</span><span class="sub">' + rp(i.harga) + " " + esc(i.unit) + '</span>' +
-    '<span class="qtyctl"><button type="button" data-q="' + i.id + '" data-d="-1" aria-label="Kurangi ' + esc(i.nama) + '">−</button><b>' + i.q + '</b><button type="button" data-q="' + i.id + '" data-d="1" aria-label="Tambah ' + esc(i.nama) + '">+</button></span></div>'
-  ).join("") : '<div class="empty"><svg width="90" height="90" viewBox="0 0 120 120" aria-hidden="true"><use href="#i-tori"/></svg><b>Kotak pesanan masih kosong</b><span>Tekan "Tambah ke kotak" pada kemasan yang Anda mau.</span></div>';
+  const baris = (m, kanan) => '<div class="line"><img src="' + esc(m.foto) + '" alt="" width="76" height="76"><span class="nm">' + esc(m.nama).replace(/ (k?g)$/, "&nbsp;$1") + '</span><span class="sub"><b>' + rp(m.harga) + "</b></span>" + kanan + "</div>";
+  $("#lines").innerHTML = items.length ? items.map(i => baris(MENU.find(m => m.id === i.id),
+    '<span class="qtyctl"><button type="button" data-q="' + i.id + '" data-d="-1" aria-label="Kurangi ' + esc(i.nama) + '">−</button><b>' + i.q + '</b><button type="button" data-q="' + i.id + '" data-d="1" aria-label="Tambah ' + esc(i.nama) + '">+</button></span>')
+  ).join("") : '<div class="empty"><img src="tori/m/00.webp" alt="" width="560" height="560"><b>Kotak pesanan masih kosong</b><span>Pilih kemasan yang Anda mau di bawah ini.</span></div>';
+  // kemasan yang belum dipilih bisa langsung ditambah dari sini
+  $("#tambahan").innerHTML = MENU.filter(m => !cart[m.id]).map(m => baris(m, '<button type="button" class="btn btn-rasp btn-sm" data-q="' + m.id + '" data-d="1" aria-label="Tambah ' + esc(m.nama) + ' ke kotak pesanan">Tambah</button>')).join("");
   const kg = items.reduce((a, b) => a + b.q * b.berat, 0);
+  $("#drawer").classList.toggle("kosong", !items.length);
+  $("#dInfo").textContent = items.length ? n + " kemasan, " + kgTeks(kg) : "Sistem PO, pesan minimal H-1";
   $("#total").textContent = rp(items.reduce((a, b) => a + b.q * b.harga, 0)) + (kg ? " · " + kg.toLocaleString("id-ID") + " kg" : "");
   refreshWa();
 }
@@ -397,15 +401,31 @@ async function ambilUlasan(){
 (() => {
   const l = $(".langit"); if (!l || tenang) return;
   const pg = $(".panggung"), meja = $(".meja"), cv = $("#tori3d"), ctx = cv.getContext("2d"), hp = matchMedia("(max-width:900px)").matches;
-  const N = hp ? 24 : 48, S = hp ? 560 : 800, dir = hp ? "tori/m/" : "tori/", g = [];
+  // HP: 64 gambar yang jarak geraknya sama rata (T = posisi tiap gambar), dan perpindahannya dibaurkan supaya tidak melompat
+  const T = [0,.0791,.1141,.1399,.1596,.1765,.1917,.2056,.2186,.231,.2428,.2542,.2652,.2759,.2863,.2965,.3066,.3165,.3262,.3359,.3454,.3549,.3644,.3738,.3831,.3925,.4018,.4112,.4206,.4301,.4396,.4492,.4588,.4686,.4786,.4887,.499,.5094,.52,.5308,.5419,.5532,.565,.5772,.5897,.6024,.6154,.6286,.642,.6553,.6685,.6816,.6947,.7078,.7214,.7357,.7506,.7664,.7832,.8015,.822,.8463,.8785,1];
+  const N = hp ? T.length : 48, S = hp ? 560 : 800, dir = hp ? "tori/h/" : "tori/", g = [];
+  const posisi = q => { let j = 0; while (j < N - 2 && T[j + 1] <= q) j++; return j + (q - T[j]) / (T[j + 1] - T[j]); };
+  let halus = 0, lukisan = -1, diam = true;
+  const taruh = (b, a) => { ctx.globalAlpha = a; ctx.drawImage(b, 0, 56, 560, 420); };
+  const baurkan = v => { // v = nomor gambar berkoma
+    const a = Math.floor(v), t = v - a, A = g[a], B = g[a + 1];
+    if (v === lukisan) return;
+    const satu = t < .02 || !A || !B, i = satu ? bingkai(Math.round(v)) : a; if (i < 0) return;
+    ctx.globalCompositeOperation = "source-over"; ctx.clearRect(0, 0, S, S);
+    if (satu) taruh(g[i], 1); else { taruh(A, 1 - t); ctx.globalCompositeOperation = "lighter"; taruh(B, t); }
+    if (lukisan < 0) cv.parentElement.classList.add("hidup"); lukisan = v;
+  };
   cv.width = cv.height = S;
   let target = 0, kini = 0, raf = 0, terakhir = -1, mulai = false, tulis = -1, awal = 0, jarak = 0, lebar = 0, dy = 0;
   const H = {malam:$(".malam"), teks:$(".l-teks"), judul:$(".b-judul"), saji:$(".saji"), li:$$(".bahan li")};
   const layar = $(".buka-layar"), tinggi = () => hp && layar ? layar.clientHeight : innerHeight; // di HP tinggi layar berubah saat bilah alamat bersembunyi, jadi pakai ukuran tetap
   const bingkai = i => { for (let d = 0; d < N; d++) { if (g[i - d]) return i - d; if (g[i + d]) return i + d; } return -1; };
   const gambarkan = () => {
-    const q = Math.min(1, Math.max(0, (kini - .08) / .6)), i = bingkai(Math.round(q * (N - 1)));
-    if (i >= 0 && i !== terakhir) { ctx.clearRect(0, 0, S, S); ctx.drawImage(g[i], 0, 0, S, S); terakhir = i; cv.parentElement.classList.add("hidup"); }
+    const q = Math.min(1, Math.max(0, (kini - .08) / .6)), i = hp ? -1 : bingkai(Math.round(q * (N - 1)));
+    if (hp) { // selagi bergerak ikut posisi gulir, saat berhenti merapat ke gambar utuh terdekat supaya tajam
+      const p = posisi(q), m = Math.abs(target - kini) < .002 ? Math.round(p) : p; halus += (m - halus) * (m === p ? .6 : .2); if (Math.abs(m - halus) < .02) halus = m; diam = halus === m;
+      baurkan(halus);
+    } else if (i >= 0 && i !== terakhir) { ctx.clearRect(0, 0, S, S); ctx.drawImage(g[i], 0, 0, S, S); terakhir = i; cv.parentElement.classList.add("hidup"); }
     if (kini === tulis) return; tulis = kini;
     if (hp) { // langsung ke lapisannya, supaya seluruh bagian ini tidak dihitung ulang setiap layar digeser
       const a = (el, v) => { if (el) el.style.opacity = Math.min(1, Math.max(0, v)).toFixed(3); };
@@ -413,11 +433,11 @@ async function ambilUlasan(){
       meja.style.transform = `translateY(${(dy * Math.min(1, kini * 2.6)).toFixed(2)}px)`; H.saji.style.setProperty("--q", q.toFixed(4));
     } else { l.style.setProperty("--p", kini.toFixed(4)); l.style.setProperty("--q", q.toFixed(4)); }
   };
-  const langkah = () => { kini += (target - kini) * .16; if (Math.abs(target - kini) < .0008) kini = target; gambarkan(); raf = kini === target ? 0 : requestAnimationFrame(langkah); };
+  const langkah = () => { kini += (target - kini) * .16; if (Math.abs(target - kini) < .0008) kini = target; gambarkan(); raf = kini === target && diam ? 0 : requestAnimationFrame(langkah); };
   const muat = () => {
     if (mulai) return; mulai = true;
-    const urut = []; for (const s of [8, 4, 2, 1]) for (let i = 0; i < N; i += s) if (!urut.includes(i)) urut.push(i); urut.splice(1, 0, N - 1);
-    let k = 0; const berikut = () => { const i = urut[k++]; if (i === undefined) return; if (g[i]) return berikut(); const m = new Image(); m.onload = () => { (m.decode ? m.decode() : Promise.resolve()).catch(() => {}).then(() => window.createImageBitmap ? createImageBitmap(m).catch(() => m) : m).then(b => { g[i] = b; terakhir = -1; if (!raf) gambarkan(); berikut(); }); }; m.onerror = berikut; m.src = dir + String(i).padStart(2, "0") + ".webp"; };
+    const urut = []; for (const s of [16, 8, 4, 2, 1]) for (let i = 0; i < N; i += s) if (!urut.includes(i)) urut.push(i); urut.splice(1, 0, N - 1);
+    let k = 0; const berikut = () => { const i = urut[k++]; if (i === undefined) return; if (g[i]) return berikut(); const m = new Image(); m.onload = () => { (m.decode ? m.decode() : Promise.resolve()).catch(() => {}).then(() => window.createImageBitmap ? createImageBitmap(m).catch(() => m) : m).then(b => { g[i] = b; terakhir = -1; if (lukisan >= 0) lukisan = -2; if (!raf) gambarkan(); berikut(); }); }; m.onerror = berikut; m.src = dir + String(i).padStart(2, "0") + ".webp"; };
     for (let n = 0; n < 4; n++) berikut();
   };
   const ukur = () => {

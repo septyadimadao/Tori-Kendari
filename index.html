@@ -109,7 +109,7 @@
     <div class="bk-surya" aria-hidden="true"></div>
     <picture><source media="(max-width:900px)" srcset="foto/pembuka/jauh-h.webp" width="1000" height="420"><img class="bk-jauh" src="foto/pembuka/awan2.webp" srcset="foto/pembuka/awan2-k.webp 1000w, foto/pembuka/awan2.webp 1800w" sizes="(max-width:900px) 100vw, 1800px" width="1800" height="756" alt=""></picture>
     <div class="bk-tori"><picture><source media="(max-width:900px)" srcset="foto/pembuka/to-h.webp" width="741" height="486"><img src="foto/pembuka/to.webp" width="1100" height="509" alt=""></picture><picture><source media="(max-width:900px)" srcset="foto/pembuka/ri-h.webp" width="741" height="486"><img src="foto/pembuka/ri.webp" width="1100" height="509" alt=""></picture></div>
-    <picture><source media="(max-width:900px)" srcset="foto/pembuka/tugu-h.webp" width="775" height="1743"><img class="bk-tugu" src="foto/pembuka/tugu.webp" width="480" height="1609" alt="Tugu MTQ Kendari di atas awan senja" fetchpriority="high"></picture>
+    <img class="bk-tugu" src="foto/pembuka/tugu-h.webp" width="775" height="1743" alt="Tugu MTQ Kendari di atas awan senja" fetchpriority="high">
     <div class="bk-awan bk-tengah" aria-hidden="true"><picture><source media="(max-width:900px)" srcset="foto/pembuka/tengah-h.webp" width="1000" height="420"><img src="foto/pembuka/awan1.webp" srcset="foto/pembuka/awan1-k.webp 1000w, foto/pembuka/awan1.webp 1800w" sizes="(max-width:900px) 100vw, 1800px" width="1800" height="756" alt=""></picture></div>
     <picture><source media="(max-width:900px)" srcset="foto/pembuka/gumpal-h.webp" width="900" height="284"><img class="bk-gumpal bk-kiri" src="foto/pembuka/gumpal.webp" width="1100" height="347" alt=""></picture><picture><source media="(max-width:900px)" srcset="foto/pembuka/gumpal-h.webp" width="900" height="284"><img class="bk-gumpal bk-kanan" src="foto/pembuka/gumpal.webp" width="1100" height="347" alt=""></picture>
     <picture><source media="(max-width:900px)" srcset="foto/pembuka/kendari-h.webp" width="1275" height="498"><img class="bk-kendari" src="foto/pembuka/kendari.webp" width="1300" height="155" alt=""></picture>
@@ -264,13 +264,13 @@
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Kotak pesanan" aria-hidden="true">
   <div class="d-head">
-    <h3>Kotak pesanan</h3>
+    <div><h3>Kotak <em>pesanan</em></h3><span class="d-info" id="dInfo"></span></div>
     <button class="x" type="button" id="closeCart" aria-label="Tutup kotak pesanan"><svg class="lc" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
   </div>
   <div class="d-body">
-    <div class="lines" id="lines"></div>
-    <div class="total"><span>Perkiraan total</span><span id="total">Rp 0</span></div>
-    <form id="orderForm" class="b-form" style="gap:12px" novalidate>
+    <div><div class="lines" id="lines"></div><div class="tambahan" id="tambahan"></div></div>
+    <form id="orderForm" class="b-form data-pesan" novalidate>
+      <p class="d-sub" style="margin-bottom:0">Data penerima</p>
       <div class="field"><label for="oNama">Nama</label><input id="oNama" autocomplete="name" placeholder="Nama pemesan"></div>
       <div class="two">
         <div class="field"><label for="oTgl">Tanggal diterima</label><input id="oTgl" type="date"></div>
@@ -285,8 +285,9 @@
     </form>
   </div>
   <div class="d-foot">
+    <div class="total"><span>Perkiraan total</span><span id="total">Rp 0</span></div>
     <a class="btn btn-rasp" id="sendWa" href="#" target="_blank" rel="noopener"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>Kirim pesanan lewat WhatsApp</a>
-    <span class="hint" style="text-align:center">Pesan terbuka di WhatsApp. Belum ada yang terkirim sampai Anda menekan kirim di sana.</span>
+    <span class="hint" style="text-align:center">Pesan baru terkirim setelah Anda menekan kirim di WhatsApp.</span>
   </div>
 </aside>
 

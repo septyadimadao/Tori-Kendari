@@ -197,13 +197,13 @@
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Kotak pesanan" aria-hidden="true">
   <div class="d-head">
-    <h3>Kotak pesanan</h3>
+    <div><h3>Kotak <em>pesanan</em></h3><span class="d-info" id="dInfo"></span></div>
     <button class="x" type="button" id="closeCart" aria-label="Tutup kotak pesanan"><svg class="lc" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
   </div>
   <div class="d-body">
-    <div class="lines" id="lines"></div>
-    <div class="total"><span>Perkiraan total</span><span id="total">Rp 0</span></div>
-    <form id="orderForm" class="b-form" style="gap:12px" novalidate>
+    <div><div class="lines" id="lines"></div><div class="tambahan" id="tambahan"></div></div>
+    <form id="orderForm" class="b-form data-pesan" novalidate>
+      <p class="d-sub" style="margin-bottom:0">Data penerima</p>
       <div class="field"><label for="oNama">Nama</label><input id="oNama" autocomplete="name" placeholder="Nama pemesan"></div>
       <div class="two">
         <div class="field"><label for="oTgl">Tanggal diterima</label><input id="oTgl" type="date"></div>
@@ -218,8 +218,9 @@
     </form>
   </div>
   <div class="d-foot">
+    <div class="total"><span>Perkiraan total</span><span id="total">Rp 0</span></div>
     <a class="btn btn-rasp" id="sendWa" href="#" target="_blank" rel="noopener"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>Kirim pesanan lewat WhatsApp</a>
-    <span class="hint" style="text-align:center">Pesan terbuka di WhatsApp. Belum ada yang terkirim sampai Anda menekan kirim di sana.</span>
+    <span class="hint" style="text-align:center">Pesan baru terkirim setelah Anda menekan kirim di WhatsApp.</span>
   </div>
 </aside>
 
