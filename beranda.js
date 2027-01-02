@@ -43,7 +43,7 @@
   // digulir cepat melewati pembuka (1) atau cepat kembali ke atas (-1): logo memudar di tempat, tidak terbang menimpa tulisan
   const loncat = t => t === 1 && pindah === 0 && muncul < 1 && kini > .235 ? 1 : t < .2 && kini < .235 && pindah > 0 ? -1 : 0;
   const maju = n => {
-    const dt = Math.min(34, n - lalu || 16); lalu = n;
+    const dt = Math.max(0, Math.min(34, n - lalu)); lalu = n; // waktu bingkai pertama bisa lebih awal dari lalu; tanpa batas 0 menu menyala sekejap
     const t = target(); kini += (t - kini) * (1 - Math.pow(.8, dt / 16.7)); if (Math.abs(t - kini) < .0008) kini = t;
     const pudar = loncat(t);
     if (pudar) { muncul = menuju(muncul, 0, dt / 180); if (pindah === 1 || muncul === 0) { muncul = pindah = pudar > 0 ? 1 : 0; } tanda.style.transition = "opacity .25s"; }
