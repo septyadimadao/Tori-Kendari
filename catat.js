@@ -4,18 +4,21 @@ const rp = n => "Rp " + n.toLocaleString("id-ID");
 const esc = t => String(t).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const hariKe = n => new Date(Date.now() + 8 * 3600e3 + n * 864e5).toISOString().slice(0, 10); // waktu WITA
 const tglTeks = (s, o = { weekday: "long", day: "numeric", month: "long" }) => new Date(s + "T00:00").toLocaleDateString("id-ID", o);
-const kg = o => o.q500 * .5 + o.q1kg, kgTeks = n => n.toLocaleString("id-ID") + " kg";
-let HARGA = { q500: 50000, q1kg: 95000 }, MODAL = null, daftar = [], keluar = [], tab = "aktif", sedang = null;
-const kue = o => { const h = o.harga || HARGA; return o.q500 * h.q500 + o.q1kg * h.q1kg; };
+const KEMAS = [["q250", "pouch 250 g", .25], ["q500", "mika 500 g", .5], ["q1kg", "mika 1 kg", 1]];
+const kg = o => KEMAS.reduce((s, [k, , b]) => s + (o[k] || 0) * b, 0), kgTeks = n => n.toLocaleString("id-ID") + " kg";
+let HARGA = { q250: 30000, q500: 50000, q1kg: 95000 }, MODAL = null, daftar = [], keluar = [], tab = "aktif", sedang = null;
+// pesanan lama dicatat sebelum ada pouch: harga dan modal pouch diambil dari yang berlaku sekarang
+const hargaK = (o, k) => o.harga?.[k] ?? HARGA[k];
+const kue = o => KEMAS.reduce((s, [k]) => s + (o[k] || 0) * hargaK(o, k), 0);
 const total = o => kue(o) + (o.cara === "ambil" ? 0 : o.ongkir);
-const modal = o => { const m = o.modal || MODAL; return m ? o.q500 * m.q500 + o.q1kg * m.q1kg : null; };
+const modal = o => { let s = 0; for (const [k] of KEMAS) if (o[k]) { const m = o.modal?.[k] || MODAL?.[k]; if (!m) return null; s += o[k] * m; } return s; };
 const ongkirToko = o => o.cara === "ambil" ? 0 : o.ongkirToko || 0; // ongkir yang ditanggung toko mengurangi untung
 const untung = o => { const m = modal(o); return m === null ? null : kue(o) - m - ongkirToko(o); };
 const rpm = n => n < 0 ? "−" + rp(-n) : rp(n || 0);
 const wita = t => new Date(t + 8 * 3600e3).toISOString().slice(0, 10);
 // pesanan lama belum punya tanggal uang masuk: pakai tanggal diterima, tetapi tidak lebih dari hari terakhir dicatat
 const bayarPada = o => o.tglBayar || [o.tgl, wita(o.diubah || o.t)].sort()[0];
-const isi = o => [o.q500 && o.q500 + " mika 500 g", o.q1kg && o.q1kg + " mika 1 kg"].filter(Boolean).join(", ");
+const isi = o => KEMAS.filter(([k]) => o[k]).map(([k, n]) => o[k] + " " + n).join(", ");
 const waNomor = s => { s = s.replace(/\D/g, ""); return s.startsWith("0") ? "62" + s.slice(1) : s.startsWith("8") ? "62" + s : s; };
 const LANJUT = { baru: ["dibuat", "Sudah dipesan ke pemasok"], dibuat: ["diantar", "Siap diantar"], diantar: ["selesai", "Selesai"] };
 const NAMA = { baru: "Baru", dibuat: "Dipesan ke pemasok", diantar: "Diantar / siap diambil", selesai: "Selesai", batal: "Batal" };
@@ -49,7 +52,7 @@ const TAB = { belum: o => o.status !== "batal" && !o.lunas, lunas: o => o.status
 const aktif = o => o.status !== "selesai" && o.status !== "batal";
 const cocok = o => { const q = $("#cari").value.trim().toLowerCase(); return !q || [o.nama, o.wa, o.alamat, o.catatan].join(" ").toLowerCase().includes(q.replace(/^0(?=8)/, "")); };
 function rincian(o) {
-  return ["Halo " + o.nama + ", ini rincian pesanan kue tori Anda:", "", ...[["q500", "mika 500 g"], ["q1kg", "mika 1 kg"]].filter(([k]) => o[k]).map(([k, n]) => "• " + o[k] + "x " + n + " = " + rp(o[k] * (o.harga || HARGA)[k])),
+  return ["Halo " + o.nama + ", ini rincian pesanan kue tori Anda:", "", ...KEMAS.filter(([k]) => o[k]).map(([k, n]) => "• " + o[k] + "x " + n + " = " + rp(o[k] * hargaK(o, k))),
     o.cara === "ambil" ? "Ambil sendiri" : o.ongkir ? "Ongkir: " + rp(o.ongkir) : kg(o) >= GRATIS_KG ? "Ongkir: gratis" : "Ongkir: belum termasuk", "*Total: " + rp(total(o)) + "*" + (o.lunas ? " (sudah dibayar)" : ""), "",
     "Diterima: " + tglTeks(o.tgl) + (o.jam ? " pukul " + o.jam.replace(":", ".") : ""), ...(o.cara === "antar" && o.alamat ? ["Alamat: " + o.alamat] : []), "", "Apakah sudah benar? Terima kasih 🙏"].join("\n");
 }
@@ -69,7 +72,7 @@ function kartu(o) {
 }
 function pasok(a) { // yang masih harus dipesan ke pemasok untuk tanggal ini
   const b = a.filter(o => o.status === "baru"); if (!b.length) return "";
-  const s = { q500: b.reduce((n, o) => n + o.q500, 0), q1kg: b.reduce((n, o) => n + o.q1kg, 0) }, m = b.reduce((n, o) => n + (modal(o) || 0), 0);
+  const s = Object.fromEntries(KEMAS.map(([k]) => [k, b.reduce((n, o) => n + (o[k] || 0), 0)])), m = b.some(o => modal(o) === null) ? 0 : b.reduce((n, o) => n + modal(o), 0);
   return '<p class="pasok">Pesan ke pemasok: ' + isi(s) + (m ? " = " + rp(m) : "") + "</p>";
 }
 function gambar() {
@@ -78,13 +81,13 @@ function gambar() {
   $("#aBelum").textContent = rp(jml(sah.filter(o => !o.lunas), total));
   const ini = hitung(bln); $("#aBulan").textContent = rp(ini.masuk); $("#aUntung").textContent = untungTeks(ini);
   gambarUang();
-  $("#pesanModal").hidden = !!MODAL;
+  $("#pesanModal").hidden = !!(MODAL && KEMAS.every(([k]) => MODAL[k])); $("#pesanModal p").textContent = MODAL ? "Isi harga beli pouch 250 g dari pemasok supaya untung pouch terhitung." : "Isi harga beli Anda dari pemasok supaya untungnya terhitung.";
   $("#jBelum").textContent = sah.filter(TAB.belum).length || "";
   const l = daftar.filter(o => (tab === "aktif" ? aktif(o) : TAB[tab] ? TAB[tab](o) : o.status === tab) && cocok(o)).sort((a, b) => (tab === "aktif" || tab === "belum" ? 1 : -1) * ((a.tgl + (a.jam || "99")) < (b.tgl + (b.jam || "99")) ? -1 : 1));
   $("#ringkas").textContent = TAB[tab] && l.length ? l.length + " pesanan, total " + rp(jml(l, total)) + (tab === "belum" ? " belum dibayar" : " sudah dibayar") : "";
   const g = new Map(); l.forEach(o => g.set(o.tgl, [...(g.get(o.tgl) || []), o]));
   $("#daftar").innerHTML = [...g].map(([t, a]) => {
-    const s = { q500: jml(a, o => o.q500), q1kg: jml(a, o => o.q1kg) }, dekat = t === hariKe(0) ? "Hari ini, " : t === hariKe(1) ? "Besok, " : "", lewat = tab === "aktif" && t < hariKe(0);
+    const s = Object.fromEntries(KEMAS.map(([k]) => [k, jml(a, o => o[k] || 0)])), dekat = t === hariKe(0) ? "Hari ini, " : t === hariKe(1) ? "Besok, " : "", lewat = tab === "aktif" && t < hariKe(0);
     return '<section class="hari' + (lewat ? " lewat" : "") + '"><h3>' + (lewat ? "Terlewat, " : dekat) + tglTeks(t) + "</h3><p>" + isi(s) + " (" + kgTeks(kg(s)) + ")</p>" + (tab === "aktif" ? pasok(a) : "") + a.map(kartu).join("") + "</section>";
   }).join("") || '<p class="kosong">' + ($("#cari").value.trim() ? "Tidak ada yang cocok." : tab === "aktif" ? "Belum ada pesanan aktif. Tekan “Catat pesanan” untuk mulai." : tab === "belum" ? "Semua pesanan sudah dibayar." : "Belum ada pesanan di sini.") + "</p>";
 }
@@ -102,16 +105,16 @@ document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click",
 $("#cari").addEventListener("input", gambar);
 const tglXl = t => t ? { tgl: t } : "", dicetak = () => new Date().toLocaleString("id-ID", { timeZone: "Asia/Makassar", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " WITA", judulXl = a => a.map(v => ({ v, g: 2 }));
 $("#unduh").addEventListener("click", () => {
-  const uang = v => ({ v, g: 3 }), l = [...daftar].sort((a, b) => a.tgl < b.tgl ? -1 : 1), K = ["Tanggal diterima", "Jam", "Nama", "WhatsApp", "Mika 500 g", "Mika 1 kg", "Harga kue", "Ongkir", "Total", "Modal", "Ongkir ditanggung toko", "Untung", "Pengambilan", "Alamat", "Catatan", "Status", "Dibayar", "Tanggal uang masuk", "Dicatat"];
-  Laporan.excel([{ nama: "Pesanan", lebar: [16, 8, 22, 17, 9, 9, 14, 13, 14, 14, 14, 14, 14, 32, 28, 20, 10, 16, 14], beku: 4, saring: "A4:S" + (l.length + 4), baris: [[{ v: "Tori Kendari · Daftar Pesanan", g: 1 }], [{ v: "Dicetak " + dicetak(), g: 7 }], [], judulXl(K),
-    ...l.map(o => [tglXl(o.tgl), o.jam, o.nama, o.wa, o.q500, o.q1kg, uang(kue(o)), uang(o.cara === "ambil" ? 0 : o.ongkir), uang(total(o)), modal(o) === null ? "" : uang(modal(o)), uang(ongkirToko(o)), untung(o) === null ? "" : uang(untung(o)), o.cara === "ambil" ? "Ambil sendiri" : "Diantar", { v: o.alamat, g: 9 }, { v: o.catatan, g: 9 }, NAMA[o.status], o.lunas ? "Ya" : "Belum", o.lunas ? tglXl(bayarPada(o)) : "", tglXl(wita(o.t))])] }], "pesanan-tori-" + hariKe(0));
+  const uang = v => ({ v, g: 3 }), l = [...daftar].sort((a, b) => a.tgl < b.tgl ? -1 : 1), K = ["Tanggal diterima", "Jam", "Nama", "WhatsApp", "Pouch 250 g", "Mika 500 g", "Mika 1 kg", "Harga kue", "Ongkir", "Total", "Modal", "Ongkir ditanggung toko", "Untung", "Pengambilan", "Alamat", "Catatan", "Status", "Dibayar", "Tanggal uang masuk", "Dicatat"];
+  Laporan.excel([{ nama: "Pesanan", lebar: [16, 8, 22, 17, 9, 9, 9, 14, 13, 14, 14, 14, 14, 14, 32, 28, 20, 10, 16, 14], beku: 4, saring: "A4:T" + (l.length + 4), baris: [[{ v: "Tori Kendari · Daftar Pesanan", g: 1 }], [{ v: "Dicetak " + dicetak(), g: 7 }], [], judulXl(K),
+    ...l.map(o => [tglXl(o.tgl), o.jam, o.nama, o.wa, o.q250 || 0, o.q500, o.q1kg, uang(kue(o)), uang(o.cara === "ambil" ? 0 : o.ongkir), uang(total(o)), modal(o) === null ? "" : uang(modal(o)), uang(ongkirToko(o)), untung(o) === null ? "" : uang(untung(o)), o.cara === "ambil" ? "Ambil sendiri" : "Diantar", { v: o.alamat, g: 9 }, { v: o.catatan, g: 9 }, NAMA[o.status], o.lunas ? "Ya" : "Belum", o.lunas ? tglXl(bayarPada(o)) : "", tglXl(wita(o.t))])] }], "pesanan-tori-" + hariKe(0));
 });
 
 /* keuangan: dihitung dari pesanan yang sudah dibayar, menurut tanggal uang masuk */
 let per = "hari", titik = hariKe(0);
 function hitung(awal) {
   const a = daftar.filter(o => o.status !== "batal" && o.lunas && bayarPada(o).startsWith(awal)), j = f => a.reduce((s, o) => s + f(o), 0);
-  const h = { n: a.length, q500: j(o => o.q500), q1kg: j(o => o.q1kg), masuk: j(total), modal: j(o => modal(o) || 0), kurang: a.filter(o => modal(o) === null).length,
+  const h = { n: a.length, q250: j(o => o.q250 || 0), q500: j(o => o.q500), q1kg: j(o => o.q1kg), masuk: j(total), modal: j(o => modal(o) || 0), kurang: a.filter(o => modal(o) === null).length,
     ongkir: j(o => total(o) - kue(o) + ongkirToko(o)), lain: keluar.filter(x => x.tgl.startsWith(awal)).reduce((s, x) => s + x.jumlah, 0) };
   h.untung = h.masuk - h.modal - h.ongkir - h.lain; return h;
 }
@@ -185,12 +188,12 @@ function laporanPdf() {
 function laporanExcel() {
   const { h, baris, pes, kel } = dataLaporan(), r = (v, f) => ({ v, g: f ? 4 : 3, f }), a = 6, z = a + baris.length - 1, jml = (k, v, g = 4) => ({ v, g, f: `SUM(${k}${a}:${k}${z})` }), kos = { v: "belum diisi", g: 7 };
   const kep = x => [[{ v: "Tori Kendari · " + x, g: 1 }], [{ v: masaTeks(), g: 7 }], [{ v: "Dicetak " + dicetak() + " oleh Septyadi Madao", g: 7 }], []];
-  const lembar = [{ nama: "Ringkasan", lebar: [22, 11, 11, 11, 17, 17, 16, 18, 18], beku: 5, baris: [...kep("Laporan Keuangan"), judulXl([$("#kolom").textContent, "Pesanan", "Mika 500 g", "Mika 1 kg", "Pemasukan", "Modal kue", "Ongkos kirim", "Pengeluaran lain", "Untung bersih"]),
-    ...baris.map(([m, x], i) => { const n = a + i; return [per === "hari" ? { tgl: m } : namaMasa(m), x.n, x.q500, x.q1kg, r(x.masuk), x.kurang ? kos : r(x.modal), r(x.ongkir), r(x.lain), x.kurang ? kos : { v: x.untung, g: 3, f: `E${n}-F${n}-G${n}-H${n}` }]; }),
-    [{ v: "Total", g: 6 }, jml("B", h.n, 8), jml("C", h.q500, 8), jml("D", h.q1kg, 8), jml("E", h.masuk), h.kurang ? kos : jml("F", h.modal), jml("G", h.ongkir), jml("H", h.lain), h.kurang ? kos : jml("I", h.untung)]] }];
+  const lembar = [{ nama: "Ringkasan", lebar: [22, 11, 11, 11, 11, 17, 17, 16, 18, 18], beku: 5, baris: [...kep("Laporan Keuangan"), judulXl([$("#kolom").textContent, "Pesanan", "Pouch 250 g", "Mika 500 g", "Mika 1 kg", "Pemasukan", "Modal kue", "Ongkos kirim", "Pengeluaran lain", "Untung bersih"]),
+    ...baris.map(([m, x], i) => { const n = a + i; return [per === "hari" ? { tgl: m } : namaMasa(m), x.n, x.q250, x.q500, x.q1kg, r(x.masuk), x.kurang ? kos : r(x.modal), r(x.ongkir), r(x.lain), x.kurang ? kos : { v: x.untung, g: 3, f: `F${n}-G${n}-H${n}-I${n}` }]; }),
+    [{ v: "Total", g: 6 }, jml("B", h.n, 8), jml("C", h.q250, 8), jml("D", h.q500, 8), jml("E", h.q1kg, 8), jml("F", h.masuk), h.kurang ? kos : jml("G", h.modal), jml("H", h.ongkir), jml("I", h.lain), h.kurang ? kos : jml("J", h.untung)]] }];
   const akhir = (n, k, v, kol) => n ? [Object.assign([], { 0: { v: "Total", g: 6 } }, Object.fromEntries(Array.from({ length: kol - 1 }, (_, i) => [i + 1, { v: " ", g: 6 }])), Object.fromEntries(k.map((c, i) => [c.charCodeAt(0) - 65, { v: v[i], g: 4, f: `SUM(${c}6:${c}${n + 5})` }])))] : [];
-  lembar.push({ nama: "Pesanan dibayar", lebar: [15, 24, 11, 11, 16, 15, 16, 16, 18, 16], beku: 5, baris: [...kep("Pesanan yang Sudah Dibayar"), judulXl(["Uang masuk", "Nama", "Mika 500 g", "Mika 1 kg", "Harga kue", "Ongkir", "Total", "Modal", "Ongkir ditanggung toko", "Untung"]), ...pes.map(o => [{ tgl: bayarPada(o) }, o.nama, o.q500, o.q1kg, r(kue(o)), r(total(o) - kue(o)), r(total(o)), modal(o) === null ? kos : r(modal(o)), r(ongkirToko(o)), untung(o) === null ? kos : r(untung(o))]),
-    ...akhir(pes.length, ["E", "F", "G", "H", "I", "J"], [kue, o => total(o) - kue(o), total, o => modal(o) || 0, ongkirToko, o => untung(o) || 0].map(f => pes.reduce((s, o) => s + f(o), 0)), 10)] });
+  lembar.push({ nama: "Pesanan dibayar", lebar: [15, 24, 11, 11, 11, 16, 15, 16, 16, 18, 16], beku: 5, baris: [...kep("Pesanan yang Sudah Dibayar"), judulXl(["Uang masuk", "Nama", "Pouch 250 g", "Mika 500 g", "Mika 1 kg", "Harga kue", "Ongkir", "Total", "Modal", "Ongkir ditanggung toko", "Untung"]), ...pes.map(o => [{ tgl: bayarPada(o) }, o.nama, o.q250 || 0, o.q500, o.q1kg, r(kue(o)), r(total(o) - kue(o)), r(total(o)), modal(o) === null ? kos : r(modal(o)), r(ongkirToko(o)), untung(o) === null ? kos : r(untung(o))]),
+    ...akhir(pes.length, ["F", "G", "H", "I", "J", "K"], [kue, o => total(o) - kue(o), total, o => modal(o) || 0, ongkirToko, o => untung(o) || 0].map(f => pes.reduce((s, o) => s + f(o), 0)), 11)] });
   lembar.push({ nama: "Pengeluaran lain", lebar: [15, 24, 44, 18], beku: 5, baris: [...kep("Pengeluaran Lain"), judulXl(["Tanggal", "Jenis", "Keterangan", "Jumlah"]), ...kel.map(x => [{ tgl: x.tgl }, jenisTeks(x), { v: x.ket || "", g: 9 }, r(x.jumlah)]), ...akhir(kel.length, ["D"], [h.lain], 4)] });
   Laporan.excel(lembar, berkasNama());
 }
@@ -229,9 +232,9 @@ $("#daftarKeluar").addEventListener("click", async e => {
 
 /* formulir */
 const F = $("#fPesan").elements, angka = s => parseInt(String(s).replace(/\D/g, ""), 10) || 0;
-const ambil = () => ({ ...(sedang ? { id: sedang.id, harga: sedang.harga, modal: sedang.modal } : {}), nama: F.nama.value, wa: F.wa.value, q500: angka(F.q500.value), q1kg: angka(F.q1kg.value), tgl: F.tgl.value, jam: F.jam.value, cara: F.cara.value, ongkir: F.cara.value === "ambil" ? 0 : angka(F.ongkir.value), ongkirToko: F.cara.value === "ambil" || $("#wToko").hidden ? 0 : angka(F.ongkirToko.value), alamat: F.cara.value === "ambil" ? "" : F.alamat.value, catatan: F.catatan.value, status: F.status.value, lunas: F.lunas.checked, tglBayar: F.lunas.checked ? F.tglBayar.value : "" });
+const ambil = () => ({ ...(sedang ? { id: sedang.id, harga: sedang.harga, modal: sedang.modal } : {}), nama: F.nama.value, wa: F.wa.value, q250: angka(F.q250.value), q500: angka(F.q500.value), q1kg: angka(F.q1kg.value), tgl: F.tgl.value, jam: F.jam.value, cara: F.cara.value, ongkir: F.cara.value === "ambil" ? 0 : angka(F.ongkir.value), ongkirToko: F.cara.value === "ambil" || $("#wToko").hidden ? 0 : angka(F.ongkirToko.value), alamat: F.cara.value === "ambil" ? "" : F.alamat.value, catatan: F.catatan.value, status: F.status.value, lunas: F.lunas.checked, tglBayar: F.lunas.checked ? F.tglBayar.value : "" });
 function segar() {
-  $("#wToko").hidden = F.cara.value === "ambil" || (kg({ q500: angka(F.q500.value), q1kg: angka(F.q1kg.value) }) < GRATIS_KG && !angka(F.ongkirToko.value));
+  $("#wToko").hidden = F.cara.value === "ambil" || (kg({ q250: angka(F.q250.value), q500: angka(F.q500.value), q1kg: angka(F.q1kg.value) }) < GRATIS_KG && !angka(F.ongkirToko.value));
   const o = ambil(), antar = o.cara === "antar", u = untung(o);
   $("#untung").textContent = u === null || !kue(o) ? "" : u < 0 ? "Rugi " + rp(-u) : "Untung " + rp(u); $("#untung").style.color = u < 0 ? "var(--bata)" : "";
   $("#wBayar").hidden = !F.lunas.checked;
@@ -242,8 +245,8 @@ function segar() {
 }
 function buka(o) {
   sedang = o || null; $("#fPesan").reset();
-  const d = o || { tgl: hariKe(1), status: "baru", cara: "antar", q500: 0, q1kg: 0, ongkir: 0, ongkirToko: 0 };
-  for (const k of ["nama", "wa", "q500", "q1kg", "tgl", "jam", "cara", "ongkir", "ongkirToko", "alamat", "catatan", "status"]) F[k].value = d[k] ?? (k === "ongkirToko" ? 0 : "");
+  const d = o || { tgl: hariKe(1), status: "baru", cara: "antar", q250: 0, q500: 0, q1kg: 0, ongkir: 0, ongkirToko: 0 };
+  for (const k of ["nama", "wa", "q250", "q500", "q1kg", "tgl", "jam", "cara", "ongkir", "ongkirToko", "alamat", "catatan", "status"]) F[k].value = d[k] ?? (k === "ongkirToko" || k === "q250" ? 0 : "");
   F.lunas.checked = !!d.lunas; F.tglBayar.max = hariKe(0); F.tglBayar.value = d.lunas ? bayarPada(d) : hariKe(0); $("#judul").textContent = o ? "Ubah pesanan" : "Catat pesanan";
   $("#tempel").hidden = !!o; $("#tempel").open = false; $("#teks").value = ""; $("#hapus").hidden = $("#wStatus").hidden = !o;
   $("#salahPesan").textContent = $("#infoBaca").textContent = ""; segar(); $("#lembar").showModal(); $("#lembar").scrollTop = 0;
@@ -264,12 +267,12 @@ $("#hapus").addEventListener("click", async () => {
 
 /* harga modal */
 const FM = $("#fModal").elements;
-const bukaModal = () => { FM.q500.value = MODAL?.q500 || ""; FM.q1kg.value = MODAL?.q1kg || ""; $("#salahModal").textContent = ""; $("#lembarModal").showModal(); };
+const bukaModal = () => { FM.q250.value = MODAL?.q250 || ""; FM.q500.value = MODAL?.q500 || ""; FM.q1kg.value = MODAL?.q1kg || ""; $("#salahModal").textContent = ""; $("#lembarModal").showModal(); };
 $("#aturModal").addEventListener("click", bukaModal); $("#isiModal").addEventListener("click", bukaModal);
 $("#tutupModal").addEventListener("click", () => $("#lembarModal").close());
 $("#fModal").addEventListener("submit", async e => {
   e.preventDefault(); const b = $("#fModal .utama"); if (b.disabled) return; b.disabled = true;
-  try { MODAL = (await minta({ aksi: "modal", modal: { q500: angka(FM.q500.value), q1kg: angka(FM.q1kg.value) } })).modal; gambar(); $("#lembarModal").close(); }
+  try { MODAL = (await minta({ aksi: "modal", modal: { q250: angka(FM.q250.value), q500: angka(FM.q500.value), q1kg: angka(FM.q1kg.value) } })).modal; gambar(); $("#lembarModal").close(); }
   catch (x) { $("#salahModal").textContent = x.message; }
   b.disabled = false;
 });
@@ -281,19 +284,21 @@ function bacaPesan(t) {
   const nm = kol("nama(?: pemesan)?"); if (nm) o.nama = nm;
   // jumlah: buang harga dulu supaya tidak terbaca sebagai jumlah
   let s = t.toLowerCase().replace(/=\s*rp.*$/gm, "").replace(/^.*(perkiraan total|ongkir|alamat|tanggal|catatan).*$/gm, "").replace(/rp\.?\s*[\d.]+/g, "").replace(/\b(satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh)\b/g, k => KATA[k]);
-  const kemas = "(?:x|mika|bungkus|bks|kotak|pcs|pack|buah|biji|kue|tori|yang|yg|ukuran|isi|\\s)*";
+  const kemas = "(?:x|mika|pouch|bungkus|bks|kotak|pcs|pack|buah|biji|kue|tori|yang|yg|ukuran|isi|\\s)*";
   const pungut = re => { let n = 0; s = s.replace(re, (_, a, z) => { const b = typeof z === "string" ? z : ""; n += Number(a) || Number(b) || 1; return " ; " + (a ? b : ""); }); return n; };
   // jumlah yang ditulis di belakang ("500 g 2"), tetapi bukan tanggal, jam atau jumlah kemasan berikutnya
-  const akhir = "(?:\\s*(?:x|=|:|nya)?\\s*(\\d{1,2})(?![\\d/.:-]|\\s*(?:kg|kilo|g|mika|x|yang|yg|jan|feb|mar|apr|mei|jun|jul|agu|sep|okt|nov|des)))?";
+  const akhir = "(?:\\s*(?:x|=|:|nya)?\\s*(\\d{1,2})(?![\\d/.:-]|\\s*(?:kg|kilo|g|mika|pouch|x|yang|yg|jan|feb|mar|apr|mei|jun|jul|agu|sep|okt|nov|des)))?";
+  let q2 = pungut(new RegExp("(?:\\b(\\d{1,3})(?=\\s|x|m|p)" + kemas + "\\s*)?(?:\\b250\\s*(?:gram|gr|g)\\b|(?:\\b1/4|¼|\\bseperempat)\\s*(?:kilogram|kilo|kg)\\b)" + akhir.replace("|pouch", ""), "g"));
+  if (!q2) q2 = pungut(/\b(\d{1,3})\s*(?:x\s*)?pouch\b(?!\s*(?:500|1\s*k))/g);
   const q5 = pungut(new RegExp("(?:\\b(\\d{1,3})(?=\\s|x|m)" + kemas + "\\s*)?(?:\\b500\\s*(?:gram|gr|g)\\b|(?:\\b1/2|½|\\bsetengah)\\s*(?:kilogram|kilo|kg)\\b)" + akhir, "g"));
   let q1 = pungut(new RegExp("\\b(\\d{1,3})\\s*(?:x|mika|bungkus|bks|kotak|pcs|pack|yang|yg)" + kemas + "\\s*1\\s*(?:kilogram|kilo|kg)\\b", "g"));
   q1 += pungut(new RegExp("\\b1()\\s*(?:kilogram|kilo|kg)\\b" + akhir, "g")) + pungut(/\b(\d{1,3})\s*(?:kilogram|kilo|kg)\b/g) + pungut(/\bsekilo()\b/g);
-  if (q5) o.q500 = q5; if (q1) o.q1kg = q1;
+  if (q2) o.q250 = q2; if (q5) o.q500 = q5; if (q1) o.q1kg = q1;
   const k = t.toLowerCase(), th = Number(hariKe(0).slice(0, 4)), rakit = (y, b, h) => { const r = [y, String(b).padStart(2, "0"), String(h).padStart(2, "0")].join("-"); return !isNaN(Date.parse(r)) && new Date(r).toISOString().slice(0, 10) === r ? r : ""; };
   const bersih = k.replace(/\[[^\]\n]*\d[^\]\n]*\]/g, " ");
   let m = bersih.match(/\b(\d{1,2})\s+(jan|feb|mar|apr|mei|jun|jul|agu|sep|okt|nov|des)[a-z]*\.?(?:\s+(\d{4}))?/), d = "";
   if (m) d = rakit(m[3] || th, BULAN.indexOf(m[2]) + 1, m[1]);
-  else if (m = bersih.match(/\b(\d{1,2})[\/-](\d{1,2})(?:[\/-](\d{4}|\d{2}))?\b/)) { if (m[0] !== "1/2") d = rakit(m[3] ? (m[3].length === 2 ? "20" + m[3] : m[3]) : th, m[2], m[1]); }
+  else if (m = bersih.match(/\b(\d{1,2})[\/-](\d{1,2})(?:[\/-](\d{4}|\d{2}))?\b/)) { if (m[0] !== "1/2" && m[0] !== "1/4") d = rakit(m[3] ? (m[3].length === 2 ? "20" + m[3] : m[3]) : th, m[2], m[1]); }
   if (m && d && !m[3] && d < hariKe(0)) d = th + 1 + d.slice(4);
   if (!d && /\blusa\b/.test(bersih)) d = hariKe(2); else if (!d && /\bbesok\b/.test(bersih)) d = hariKe(1);
   if (d) o.tgl = d;
@@ -306,8 +311,8 @@ function bacaPesan(t) {
   return o;
 }
 $("#baca").addEventListener("click", () => {
-  const o = bacaPesan($("#teks").value), N = { nama: "nama", wa: "nomor WA", q500: "jumlah 500 g", q1kg: "jumlah 1 kg", tgl: "tanggal", jam: "jam", cara: "pengambilan", alamat: "alamat", catatan: "catatan" };
-  if (o.q500 || o.q1kg) { F.q500.value = F.q1kg.value = 0; }
+  const o = bacaPesan($("#teks").value), N = { nama: "nama", wa: "nomor WA", q250: "jumlah 250 g", q500: "jumlah 500 g", q1kg: "jumlah 1 kg", tgl: "tanggal", jam: "jam", cara: "pengambilan", alamat: "alamat", catatan: "catatan" };
+  if (o.q250 || o.q500 || o.q1kg) { F.q250.value = F.q500.value = F.q1kg.value = 0; }
   for (const k in o) F[k].value = o[k];
   const ada = Object.keys(o).map(k => N[k]);
   $("#infoBaca").textContent = ada.length ? "Terisi: " + ada.join(", ") + ". Cek dulu sebelum disimpan." : "Tidak ada yang terbaca. Isi manual di bawah, ya."; segar();

@@ -22,7 +22,7 @@ Kotak pesanan (tombol kanan bawah) ada di semua halaman dan isinya tetap terbawa
 | Email | septyadimadao07@gmail.com | `DATA.email` |
 | Jam buka | Setiap hari 08.00–20.00 WITA | `DATA.jam` |
 | Ongkir | Ditanggung pembeli, gratis minimal 5 kg | `GRATIS_ONGKIR` di `app.js` |
-| Produk & harga | Kue Tori 500 g Rp50.000, 1 kg Rp95.000 (kemasan mika) | `MENU` |
+| Produk & harga | Kue Tori pouch 250 g Rp30.000, mika 500 g Rp50.000, mika 1 kg Rp95.000 | `MENU` |
 | Ulasan | ditulis pengunjung di `ulasan.html`, disimpan lewat `api/ulasan.js` di Vercel Blob | `SEMBUNYI` di `api/ulasan.js` untuk menyembunyikan |
 | Statistik pengunjung | dikirim `app.js`, disimpan `api/kunjungan.js` tanpa identitas, tampil di menu Statistik `catat.html` | `MAKS_BULAN`, `MAKS_HARI` di `api/kunjungan.js`; jangan dinaikkan sembarangan karena jatah simpan Vercel dipakai bersama catatan pesanan |
 

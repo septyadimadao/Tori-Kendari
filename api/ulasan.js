@@ -5,7 +5,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { get, put } from "@vercel/blob";
 
 const BERKAS = "ulasan.json";
-const PRODUK = ["Kue Tori 500 g", "Kue Tori 1 kg"];
+const PRODUK = ["Kue Tori 250 g", "Kue Tori 500 g", "Kue Tori 1 kg"];
 const MAKS_PER_ORANG = 3;    // per hari, dari satu jaringan
 const MAKS_PER_HARI = 100;   // dari semua pengunjung
 const HARI = 86400000;

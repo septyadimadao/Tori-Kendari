@@ -122,6 +122,7 @@
     <label>Nama pemesan<input name="nama" maxlength="60" autocomplete="off"></label>
     <label>Nomor WhatsApp <i>boleh kosong</i><input name="wa" inputmode="tel" maxlength="20" autocomplete="off" placeholder="08..."></label>
     <div class="dua">
+      <div class="hitung penuh"><span id="l2">Pouch 250 g</span><div><button type="button" data-n="q250" data-d="-1" aria-label="Kurangi pouch 250 g">−</button><input name="q250" inputmode="numeric" value="0" aria-labelledby="l2"><button type="button" data-n="q250" data-d="1" aria-label="Tambah pouch 250 g">+</button></div></div>
       <div class="hitung"><span id="l5">Mika 500 g</span><div><button type="button" data-n="q500" data-d="-1" aria-label="Kurangi mika 500 g">−</button><input name="q500" inputmode="numeric" value="0" aria-labelledby="l5"><button type="button" data-n="q500" data-d="1" aria-label="Tambah mika 500 g">+</button></div></div>
       <div class="hitung"><span id="l1">Mika 1 kg</span><div><button type="button" data-n="q1kg" data-d="-1" aria-label="Kurangi mika 1 kg">−</button><input name="q1kg" inputmode="numeric" value="0" aria-labelledby="l1"><button type="button" data-n="q1kg" data-d="1" aria-label="Tambah mika 1 kg">+</button></div></div>
     </div>
@@ -149,7 +150,7 @@
   <form id="fModal" novalidate>
     <div class="kepala"><h2 id="judulModal">Harga modal</h2><button type="button" class="polos" id="tutupModal">Tutup</button></div>
     <p class="info">Harga beli Anda dari pemasok. Hanya terlihat di halaman ini.</p>
-    <div class="dua"><label>Mika 500 g (Rp)<input name="q500" inputmode="numeric" autocomplete="off"></label><label>Mika 1 kg (Rp)<input name="q1kg" inputmode="numeric" autocomplete="off"></label></div>
+    <div class="dua"><label class="penuh">Pouch 250 g (Rp)<input name="q250" inputmode="numeric" autocomplete="off"></label><label>Mika 500 g (Rp)<input name="q500" inputmode="numeric" autocomplete="off"></label><label>Mika 1 kg (Rp)<input name="q1kg" inputmode="numeric" autocomplete="off"></label></div>
     <p class="info">Kalau harga pemasok berubah, pesanan lama tetap memakai modal yang lama.</p>
     <p class="salah" id="salahModal" role="alert"></p>
     <button class="utama" type="submit">Simpan harga modal</button>

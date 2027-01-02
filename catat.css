@@ -37,7 +37,7 @@ dialog{border:1px solid var(--garis);padding:0;width:min(560px,100%);max-width:1
 dialog form{display:grid;gap:14px;padding:0 18px calc(18px + env(safe-area-inset-bottom))}
 .kepala{position:sticky;top:0;z-index:1;background:var(--latar);display:flex;justify-content:space-between;align-items:center;padding-top:12px}
 .dua{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.hitung>div{display:grid;grid-template-columns:48px 1fr 48px;gap:4px}.hitung input{text-align:center;padding-inline:2px;font-weight:700}.hitung button{border:0;border-radius:12px;background:rgba(255,190,46,.16);color:#FFD98A;font-size:1.4rem;font-weight:700}
+.penuh{grid-column:1/-1}.hitung>div{display:grid;grid-template-columns:48px 1fr 48px;gap:4px}.hitung input{text-align:center;padding-inline:2px;font-weight:700}.hitung button{border:0;border-radius:12px;background:rgba(255,190,46,.16);color:#FFD98A;font-size:1.4rem;font-weight:700}
 details{border:1px dashed rgba(255,214,150,.4);border-radius:14px;padding:4px 14px}summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}summary::before{content:"+";margin-right:10px;font-size:1.3rem}details[open] summary::before{content:"−"}details>*:not(summary){margin-bottom:10px}
 .centang{display:flex;align-items:center;gap:12px;min-height:44px}.centang input{width:24px;min-height:24px;height:24px;accent-color:var(--hijau)}
 .kaki{position:sticky;bottom:0;background:var(--latar);border-top:1px solid var(--garis);padding-block:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px}.kaki .salah{flex:1 0 100%;margin:0}.kaki span{display:block;font-size:.85rem;color:var(--redup)}.kaki b{font-size:1.3rem;font-variant-numeric:tabular-nums}

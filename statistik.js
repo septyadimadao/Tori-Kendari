@@ -15,7 +15,7 @@ function hitungKunjungan(kunci) {
   for (const [t, x] of Object.entries(KJ?.hari || {})) if (kunci.some(m => t.startsWith(m))) for (const n in h) if (typeof h[n] === "number") h[n] += x[n] || 0; else for (const [a, v] of Object.entries(x[n] || {})) h[n][a] = (h[n][a] || 0) + v;
   return h;
 }
-const jumlahUang = kunci => kunci.map(hitung).reduce((s, x) => { for (const n of ["n", "q500", "q1kg", "masuk", "untung", "kurang"]) s[n] += x[n]; return s; }, { n: 0, q500: 0, q1kg: 0, masuk: 0, untung: 0, kurang: 0 });
+const jumlahUang = kunci => kunci.map(hitung).reduce((s, x) => { for (const n of ["n", "q250", "q500", "q1kg", "masuk", "untung", "kurang"]) s[n] += x[n]; return s; }, { n: 0, q250: 0, q500: 0, q1kg: 0, masuk: 0, untung: 0, kurang: 0 });
 function banding(kini, dulu) { // hanya kalau masa sebelumnya ada isinya
   if (!dulu || dulu < 0) return ""; const p = Math.round((kini - dulu) / dulu * 100);
   return p === 0 ? "sama dengan sebelumnya" : '<span class="' + (p > 0 ? "plus" : "minus") + '">' + (p > 0 ? "Naik " : "Turun ") + angkaTeks(Math.abs(p)) + "%</span> dari sebelumnya";

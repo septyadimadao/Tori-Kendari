@@ -9,7 +9,7 @@ import { get, put } from "@vercel/blob";
 import { BERKAS_KUNJUNGAN } from "./kunjungan.js";
 
 const BERKAS = "pesanan.json", BERKAS_MODAL = "modal.json", BERKAS_KELUAR = "pengeluaran.json";
-const HARGA = { q500: 50000, q1kg: 95000 };
+const HARGA = { q250: 30000, q500: 50000, q1kg: 95000 };
 const STATUS = ["baru", "dibuat", "diantar", "selesai", "batal"];
 const JENIS = ["ongkir", "bensin", "kemasan", "iklan", "lain"]; // jenis pengeluaran
 const LAMA_MASUK = 30 * 86400; // detik
@@ -45,14 +45,14 @@ const hariIni = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 1
 function periksa(p) {
   const o = {
     nama: rapikan(p.nama, 60), wa: String(p.wa ?? "").replace(/\D/g, "").slice(0, 16),
-    q500: bulat(p.q500, 999), q1kg: bulat(p.q1kg, 999), ongkir: bulat(p.ongkir, 5000000), ongkirToko: bulat(p.ongkirToko, 5000000),
+    q250: bulat(p.q250, 999), q500: bulat(p.q500, 999), q1kg: bulat(p.q1kg, 999), ongkir: bulat(p.ongkir, 5000000), ongkirToko: bulat(p.ongkirToko, 5000000),
     tgl: String(p.tgl ?? ""), jam: /^([01]\d|2[0-3]):[0-5]\d$/.test(p.jam) ? p.jam : "",
     cara: p.cara === "ambil" ? "ambil" : "antar", alamat: rapikan(p.alamat, 200), catatan: rapikan(p.catatan, 300),
     status: STATUS.includes(p.status) ? p.status : "baru", lunas: p.lunas === true
   };
   if (!o.nama) return "Isi nama pemesan dulu.";
-  if (o.q500 === null || o.q1kg === null) return "Jumlah pesanan tidak benar.";
-  if (!o.q500 && !o.q1kg) return "Isi jumlah mika 500 g atau 1 kg.";
+  if (o.q250 === null || o.q500 === null || o.q1kg === null) return "Jumlah pesanan tidak benar.";
+  if (!o.q250 && !o.q500 && !o.q1kg) return "Isi jumlah kemasannya dulu.";
   if (o.ongkir === null || o.ongkirToko === null) return "Ongkir tidak benar.";
   if (!tanggalBenar(o.tgl)) return "Pilih tanggal diterima.";
   if (o.lunas && p.tglBayar) {
@@ -155,8 +155,8 @@ export async function POST(request) {
       return ada ? json(hasil, id ? 200 : 201) : tolak("Pesanan ini sudah tidak ada.", 404);
     }
     if (b.aksi === "modal") {
-      const modal = { q500: bulat(b.modal?.q500, 5000000), q1kg: bulat(b.modal?.q1kg, 5000000) };
-      if (!modal.q500 || !modal.q1kg) return tolak("Isi harga modal kedua kemasan.", 400);
+      const q250 = bulat(b.modal?.q250, 5000000), modal = { ...(q250 ? { q250 } : {}), q500: bulat(b.modal?.q500, 5000000), q1kg: bulat(b.modal?.q1kg, 5000000) };
+      if (q250 === null || !modal.q500 || !modal.q1kg) return tolak("Isi harga modal mika 500 g dan 1 kg. Pouch boleh menyusul.", 400);
       await put(BERKAS_MODAL, JSON.stringify(modal), { access: "private", contentType: "application/json", cacheControlMaxAge: 60, allowOverwrite: true });
       return json({ modal });
     }
